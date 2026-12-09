@@ -1,0 +1,36 @@
+/* Mensagem cifrada · caderno 109. Só tokens. */
+.mc-cifra { font: 24px/1.25 var(--f-titulo); letter-spacing: .06em; word-spacing: .2em; }
+.mc-autor { font: 16px var(--f-margem); color: var(--marca); }
+.mc-frase { display: flex; flex-wrap: wrap; gap: 12px 14px; justify-content: center; }
+.mc-palavra { display: flex; gap: 3px; }
+.mc-letra { width: 28px; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: var(--texto); }
+.mc-letra b {
+  display: grid; place-items: center; width: 28px; height: 32px; border-bottom: 2px solid var(--texto);
+  font: 22px/1 var(--f-titulo); font-weight: 400; border-radius: 4px 4px 0 0; transition: background .15s;
+}
+.mc-letra small { font: 700 11px var(--f-corpo); color: var(--marca); letter-spacing: .05em; }
+.mc-letra.sel b { background: var(--clara); color: var(--escura); border-color: var(--escura); }
+[data-tema="noite"] .mc-letra.sel b { color: var(--breu); border-color: var(--clara); }
+.mc-letra.dada b { color: var(--marca); border-bottom-style: dashed; }
+.mc-frase.pronto .mc-letra b { background: var(--clara); color: var(--escura); border-color: transparent; }
+[data-tema="noite"] .mc-frase.pronto .mc-letra b { color: var(--breu); }
+.mc-sinal { font: 22px var(--f-titulo); align-self: flex-start; padding-top: 4px; }
+
+.mc-teclado { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; width: 100%; max-width: 360px; margin: 0 auto; }
+.mc-teclado button { border: 1.5px solid var(--marca); background: none; color: var(--texto); border-radius: 8px; font: 16px var(--f-titulo); padding: 6px 0; min-height: 40px; cursor: pointer; }
+.mc-teclado .usada { opacity: .35; }
+.mc-teclado .apaga { color: var(--marca); }
+.mc .botao[aria-pressed="true"] { background: var(--marca); color: var(--sobre-marca); }
+.mc-presentes { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--clara); color: var(--escura); font-size: 13px; margin-left: 4px; }
+[data-tema="noite"] .mc-presentes { background: var(--breu); color: var(--clara); }
+
+.mc-freq { background: var(--fundo); border-radius: var(--canto-palavra); padding: 8px 10px; }
+.mc-barras { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; padding-top: 6px; }
+.mc-barras div { display: flex; flex-direction: column; align-items: center; min-width: 18px; }
+.mc-barras i { width: 12px; background: var(--escura); border-radius: 3px 3px 0 0; }
+[data-tema="noite"] .mc-barras i { background: var(--clara); }
+.mc-barras b { font: 13px var(--f-titulo); font-weight: 400; }
+.mc-barras em { font: 11px var(--f-corpo); font-style: normal; opacity: .7; }
+
+.mc-citacao { font: 22px/1.3 var(--f-titulo); margin: 4px 0; text-align: center; }
+.mc-ref { text-align: center; font-size: 14px; }

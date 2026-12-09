@@ -96,7 +96,8 @@ test('com conta e nome, o app abre direto, com os menus', async ({ page }) => {
   await simularBanco(page, { conta: { nome: 'Ju' } });
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'principal' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'A edição de hoje ainda está no forno.' })).toBeVisible();
+  // Sem edição publicada, a tela inicial é a edição de amostra (curadoria de 9 dez).
+  await expect(page.getByText('Edição de amostra, para conhecer os jogos.', { exact: false })).toBeVisible();
 });
 
 test('sem internet, quem já tem conta abre a edição guardada no aparelho', async ({ page }) => {
@@ -112,7 +113,7 @@ test('o app aberto de um dia para o outro busca a edição nova ao voltar', asyn
   await page.clock.install({ time: new Date('2026-12-09T10:00:00-03:00') });
   await simularBanco(page, { conta: { nome: 'Ju' } });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'A edição de hoje ainda está no forno.' })).toBeVisible();
+  await expect(page.getByText('Edição de amostra, para conhecer os jogos.', { exact: false })).toBeVisible();
   const antes = pedidos;
   await page.clock.setSystemTime(new Date('2026-12-10T07:05:00-03:00'));
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

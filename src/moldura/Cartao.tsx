@@ -31,7 +31,7 @@ export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: strin
       </button>
       {aberto && (
         <div id={corpoId} className="cartao-corpo">
-          <CorpoDaAtividade item={item} estado={estado} guardar={guardar} terminar={marcarFeito}
+          <CorpoDaAtividade item={item} data={data} estado={estado} guardar={guardar} terminar={marcarFeito}
             album={{ guardar: guardarNoAlbum, noAlbum }} />
         </div>
       )}
@@ -42,8 +42,8 @@ export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: strin
 type Album = PropsDaAtividade<unknown, unknown>['album'];
 type Terminar = PropsDaAtividade<unknown, unknown>['terminar'];
 
-function CorpoDaAtividade({ item, estado, guardar, terminar, album }: {
-  item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
+function CorpoDaAtividade({ item, data, estado, guardar, terminar, album }: {
+  item: ItemDaEdicao; data: string; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
 }) {
   const carregar = ATIVIDADES[item.formato];
   const [modulo, setModulo] = useState<ModuloDeAtividade<any, any> | null>(null);
@@ -55,16 +55,16 @@ function CorpoDaAtividade({ item, estado, guardar, terminar, album }: {
 
   if (!carregar) return <p className="margem">Esta atividade ainda está sendo montada no app. A tela dela já foi aprovada no caderno; logo ela chega aqui.</p>;
   if (!modulo) return <p className="corpo-pequeno">Abrindo…</p>;
-  return <Montada modulo={modulo} item={item} estado={estado} guardar={guardar} terminar={terminar} album={album} />;
+  return <Montada modulo={modulo} item={item} data={data} estado={estado} guardar={guardar} terminar={terminar} album={album} />;
 }
 
-function Montada({ modulo, item, estado, guardar, terminar, album }: {
-  modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
+function Montada({ modulo, item, data, estado, guardar, terminar, album }: {
+  modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; data: string; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
 }) {
   const { sessao, pedirConta } = useConta();
   const conteudo = modulo.conferir(item.conteudo);
   if (!conteudo) return <p className="margem">Este cartão veio incompleto hoje. A gente já está olhando.</p>;
   const C = modulo.Cartao;
-  return <C item={item} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar}
+  return <C item={item} data={data} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar}
     pessoa={{ comConta: !!sessao, pedirConta }} album={album} />;
 }

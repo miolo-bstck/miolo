@@ -11,3 +11,10 @@ export function dataPorExtenso(iso: string, comAno = true): string {
   const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
   return `${DIAS[dia]}, ${d} de ${MESES[m - 1]}${comAno ? ` de ${a}` : ''}`;
 }
+
+// "segunda", "terça", "sábado": como o dia aparece no rótulo dos jogos (108, 109).
+const DIAS_CURTOS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+export function diaDaSemana(iso: string): string {
+  const [a, m, d] = iso.split('-').map(Number);
+  return DIAS_CURTOS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
+}

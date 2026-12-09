@@ -1,0 +1,42 @@
+/* Contas cruzadas · caderno 108. Só tokens. À noite a parede vai no tinta: a escura nunca é texto. */
+.cc-grade {
+  container-type: inline-size; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px;
+  width: 100%; max-width: 400px; margin: 0 auto; background: var(--escura); padding: 2px; border-radius: 6px;
+}
+[data-tema="noite"] .cc-grade { background: var(--breu); }
+.cc-casa {
+  aspect-ratio: 1; border: 0; border-radius: 2px; background: var(--fundo); color: var(--texto);
+  font: clamp(17px, 5vw, 24px)/1 var(--f-titulo); cursor: pointer; padding: 0; transition: background .15s;
+}
+.cc-casa.trecho { background: color-mix(in srgb, var(--clara) 28%, var(--fundo)); }
+.cc-casa.sel { background: var(--clara); color: var(--escura); outline: none; }
+[data-tema="noite"] .cc-casa.sel { color: var(--breu); }
+.cc-grade.pronto .cc-casa { background: var(--clara); color: var(--escura); cursor: default; }
+[data-tema="noite"] .cc-grade.pronto .cc-casa { color: var(--breu); }
+.cc-parede { aspect-ratio: 1; background: var(--escura); position: relative; border-radius: 2px; overflow: hidden; }
+[data-tema="noite"] .cc-parede { background: var(--tinta); }
+.cc-parede.soma {
+  background: linear-gradient(to top right, var(--escura) calc(50% - .8px), color-mix(in srgb, var(--clara) 70%, transparent) calc(50% - .8px),
+    color-mix(in srgb, var(--clara) 70%, transparent) calc(50% + .8px), var(--escura) calc(50% + .8px));
+}
+[data-tema="noite"] .cc-parede.soma {
+  background: linear-gradient(to top right, var(--tinta) calc(50% - .8px), color-mix(in srgb, var(--coco) 27%, transparent) calc(50% - .8px),
+    color-mix(in srgb, var(--coco) 27%, transparent) calc(50% + .8px), var(--tinta) calc(50% + .8px));
+}
+.cc-parede span { position: absolute; color: var(--clara); font: 13px/1 var(--f-titulo); font-size: clamp(11px, calc(100cqw / var(--n) * .33), 15px); transition: opacity .3s; }
+.cc-sh { top: 12%; right: 12%; }
+.cc-sv { bottom: 12%; left: 12%; }
+.cc-parede .feito { opacity: .35; }
+
+.cc-trecho { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; font: 15px var(--f-margem); color: var(--marca); min-height: 24px; text-align: center; }
+.cc-trecho b { font: 16px var(--f-titulo); color: var(--texto); }
+.cc-teclado { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; max-width: 330px; margin: 0 auto; }
+.cc-teclado button { border: 1.5px solid var(--marca); background: none; color: var(--texto); border-radius: var(--canto-pequeno); font: 19px var(--f-titulo); padding: 7px 0; cursor: pointer; min-height: var(--toque-min); }
+.cc-teclado .apaga { color: var(--marca); font-size: 17px; }
+
+.cc-truque { display: grid; grid-template-columns: 86px 1fr; gap: 14px; align-items: center; }
+.cc-truque-n { aspect-ratio: 1; border-radius: 14px; background: var(--escura); color: var(--clara); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.cc-truque-n b { font: 34px/1 var(--f-titulo); font-weight: 400; }
+.cc-truque-n span { font: 13px var(--f-margem); color: var(--coco); }
+[data-tema="noite"] .cc-truque-n { background: var(--fundo); }
+[data-tema="noite"] .cc-truque-n span { color: var(--texto); }
