@@ -17,6 +17,9 @@ export interface PropsDaAtividade<C, E> {
   estado: E | undefined;     // onde a pessoa parou (fica no aparelho; com conta, também no banco)
   guardarEstado: (estado: E) => void;
   terminar: (recap?: ParaRecapitular) => void;
+  // Quem está do outro lado. Sem conta, o que a pessoa guarda fica no aparelho
+  // e a atividade pode chamar pedirConta() para abrir a folha "guardar no seu álbum?" (026, A4).
+  pessoa: { comConta: boolean; pedirConta: () => void };
 }
 
 export interface ModuloDeAtividade<C = unknown, E = unknown> {

@@ -34,7 +34,7 @@ function conferir(c: unknown): Conteudo | null {
 
 const contarPalavras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
-function Cartao({ conteudo, estado, guardarEstado, terminar }: PropsDaAtividade<Conteudo, Estado>) {
+function Cartao({ conteudo, estado, guardarEstado, terminar, pessoa }: PropsDaAtividade<Conteudo, Estado>) {
   const [ehNoite] = useState(() => new Date().getHours() >= HORA_DA_NOITE);
   const faseSalva = estado?.fase ?? 'manha';
   const fase: Fase = (faseSalva === 'manha' || faseSalva === 'levando') && ehNoite ? 'noite' : faseSalva;
@@ -81,7 +81,7 @@ function Cartao({ conteudo, estado, guardarEstado, terminar }: PropsDaAtividade<
             <span>só você vê</span>
           </div>
           <div className="pdl-acoes">
-            <button className="botao" onClick={() => { ir('guardada', { resposta, contagem }); terminar({ resumo: conteudo.pergunta }); }}>
+            <button className="botao" onClick={() => { ir('guardada', { resposta, contagem }); terminar({ resumo: conteudo.pergunta }); if (!pessoa.comConta) pessoa.pedirConta(); }}>
               guardar no diário
             </button>
             <button className="botao discreto" onClick={() => { ir('hoje-nao', { resposta: '' }); terminar({ resumo: conteudo.pergunta }); }}>

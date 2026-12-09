@@ -1,0 +1,38 @@
+/* miolo. · conta, nome e a folha de guardar (caderno 026, A4 a A6). Só tokens. */
+.conta-tela { display: grid; gap: var(--e4); align-content: start; }
+.conta-rotulo { color: var(--marca); margin: 0; }
+.conta-form { display: grid; gap: var(--e3); }
+.conta-form .botao { justify-self: stretch; }
+.conta-entradas { display: grid; gap: var(--e3); }
+.conta-provedor { display: inline-flex; align-items: center; justify-content: center; gap: var(--e3); color: var(--texto); border-color: var(--linha); }
+.conta-ou { text-align: center; margin: var(--e2) 0 0; opacity: .75; }
+.conta-trocas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e2); }
+.conta-nota { margin: 0; opacity: .8; }
+.conta-aviso { margin: 0; padding: var(--e3); border-radius: var(--canto-pequeno); border: 1.5px solid var(--linha); }
+.conta-aviso.erro { border-color: var(--marca); }
+
+/* A6: azulejo de flor com a placa de papel no centro, como placa de rua */
+.conta-previa { position: relative; display: grid; place-items: center; min-height: 180px; border-radius: var(--canto-cartao); overflow: hidden; padding: var(--e5); }
+.conta-placa { position: relative; background: var(--coco); color: var(--tinta); border-radius: var(--canto-pequeno); padding: var(--e4) var(--e5); text-align: center; display: grid; gap: var(--e2); }
+.conta-placa p { margin: 0; }
+
+.conta-bloco { display: grid; gap: var(--e3); padding-top: var(--e4); border-top: 1px solid var(--linha); justify-items: start; }
+.conta-bloco p { margin: 0; }
+.conta-dados { margin: 0; display: grid; gap: var(--e2); width: 100%; }
+.conta-dados div { display: grid; grid-template-columns: 5.5em 1fr; align-items: baseline; }
+.conta-dados dt { opacity: .7; }
+.conta-dados dd { margin: 0; overflow-wrap: anywhere; }
+.conta-dados .botao.discreto { min-height: auto; padding: 0 var(--e2); }
+.conta-apagar { display: grid; gap: var(--e3); padding: var(--e4); border: 1.5px solid var(--marca); border-radius: var(--canto-cartao); }
+.conta-apagar-botoes { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }
+
+/* A4: a folha sobe no par do dia */
+.folha-fundo { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--breu) 55%, transparent); display: flex; align-items: flex-end; justify-content: center; }
+.folha { width: 100%; max-width: 680px; background: var(--escura); color: var(--coco); border-radius: var(--canto-cartao) var(--canto-cartao) 0 0; overflow: hidden; animation: folha-sobe var(--t-abrir) ease-out; }
+.folha-faixa { border-radius: 0; }
+.folha-corpo { display: grid; gap: var(--e3); justify-items: center; text-align: center; padding: var(--e5) var(--e5) calc(var(--e6) + env(safe-area-inset-bottom)); }
+.folha-corpo p { margin: 0; max-width: 32ch; }
+.folha .botao { width: 100%; }
+.folha-criar { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+.folha .botao.discreto { color: var(--coco); }
+@keyframes folha-sobe { from { transform: translateY(100%); } to { transform: translateY(0); } }

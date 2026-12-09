@@ -6,6 +6,7 @@ import type { ModuloDeAtividade } from '../atividades/contrato';
 import { FaixaDeAzulejo, Icone, Selo } from './Kit';
 import { FatiaDeTempo } from './EscolhaTempo';
 import { useEstadoDoItem } from './estado';
+import { useConta } from '../conta/sessao';
 
 // O cartão que se abre: faixa de azulejo, selo, rótulo da área, título, tempo em fatia.
 export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: string; numero: number }) {
@@ -56,8 +57,10 @@ function CorpoDaAtividade({ item, estado, guardar, terminar }: {
 function Montada({ modulo, item, estado, guardar, terminar }: {
   modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: () => void;
 }) {
+  const { sessao, pedirConta } = useConta();
   const conteudo = modulo.conferir(item.conteudo);
   if (!conteudo) return <p className="margem">Este cartão veio incompleto hoje. A gente já está olhando.</p>;
   const C = modulo.Cartao;
-  return <C item={item} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar} />;
+  return <C item={item} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar}
+    pessoa={{ comConta: !!sessao, pedirConta }} />;
 }
