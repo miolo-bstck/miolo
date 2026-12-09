@@ -1,0 +1,61 @@
+.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.pagina { flex: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: var(--e5) var(--e4) calc(var(--e8) + var(--e6)); display: grid; gap: var(--e6); align-content: start; }
+
+.peca { display: inline-block; flex: none; line-height: 0; }
+.peca svg { width: 100%; height: 100%; display: block; }
+.assinatura { display: inline-block; color: var(--texto); line-height: 0; }
+.assinatura svg { height: 100%; width: auto; }
+.faixa-azulejo { display: block; }
+
+/* capa */
+.capa { display: grid; gap: var(--e4); }
+.capa-topo { display: flex; align-items: center; justify-content: space-between; }
+.capa .faixa-azulejo { border-radius: var(--canto-palavra); }
+.capa-miolo { display: grid; gap: var(--e3); }
+.capa-data { color: var(--marca); }
+.capa-manchete { text-wrap: balance; }
+
+/* tempo */
+.tempo { display: grid; gap: var(--e2); }
+.tempo-opcoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.tempo-opcao {
+  display: inline-flex; align-items: center; gap: var(--e2); min-height: var(--toque-min); padding: 0 var(--e4);
+  border-radius: var(--canto-pilula); border: 1.5px solid var(--marca); background: transparent; color: var(--marca);
+  font-family: var(--f-titulo); font-size: 16px; cursor: pointer; transition: transform var(--t-toque) ease-out;
+}
+.tempo-opcao:active { transform: scale(.96); }
+.tempo-opcao.ativo { background: var(--marca); color: var(--sobre-marca); }
+
+/* sumário e cartões */
+.sumario { display: grid; gap: var(--e6); }
+.momento { display: grid; gap: var(--e3); }
+.momento-nome { color: var(--marca); }
+.cartao { background: var(--superficie); border-radius: var(--canto-cartao); overflow: hidden; }
+.cartao.feito { opacity: .8; }
+.cartao-cabeca {
+  width: 100%; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: var(--e3);
+  padding: var(--e4); background: none; border: 0; text-align: left; cursor: pointer; min-height: 72px;
+}
+.cartao-numero { color: var(--marca); }
+.cartao-textos { display: grid; gap: 2px; }
+.cartao-area { opacity: .7; }
+.cartao-tempo { display: inline-flex; align-items: center; gap: var(--e1); color: var(--marca); white-space: nowrap; }
+.cartao-corpo { padding: 0 var(--e4) var(--e5); animation: abrir var(--t-abrir) ease-out; }
+@keyframes abrir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.aviso-amostra { opacity: .75; }
+.rodape-pagina { display: flex; justify-content: center; }
+.rodape-pagina .botao { display: inline-flex; align-items: center; gap: var(--e2); }
+.em-obra { display: grid; gap: var(--e4); }
+.espera { min-height: 100dvh; display: grid; place-items: center; }
+
+/* navegação */
+.navegacao {
+  position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--fundo); border-top: 1px solid var(--linha); padding: var(--e2) var(--e2) calc(var(--e2) + env(safe-area-inset-bottom));
+}
+.nav-item {
+  display: grid; justify-items: center; gap: 2px; min-height: var(--toque-min); background: none; border: 0; cursor: pointer;
+  font-size: 12.5px; color: var(--texto); opacity: .6;
+}
+.nav-item.ativo { opacity: 1; color: var(--marca); font-family: var(--f-titulo); }

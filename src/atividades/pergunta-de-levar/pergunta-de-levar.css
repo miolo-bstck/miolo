@@ -1,0 +1,21 @@
+.pdl { display: grid; gap: var(--e4); }
+.pdl-bilhete {
+  position: relative; background: var(--fundo); border: var(--borda); border-radius: var(--canto-pequeno);
+  padding: var(--e5) var(--e5) var(--e5); transform: rotate(-1.2deg);
+  transition: transform var(--t-abrir) ease-out;
+}
+/* canto dobrado na clara */
+.pdl-bilhete::after {
+  content: ''; position: absolute; top: -1.5px; right: -1.5px; width: 28px; height: 28px;
+  background: linear-gradient(225deg, var(--superficie) 50%, var(--destaque) 50%);
+  border-bottom-left-radius: 6px;
+}
+.pdl-bilhete.levando { transform: rotate(-4deg) scale(.94); }
+.pdl-rotulo { color: var(--marca); }
+.pdl-pergunta { font-family: var(--f-titulo); font-size: 26px; line-height: 1.15; margin: var(--e2) 0 0; }
+.pdl-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3); }
+.pdl-caderno { display: grid; gap: var(--e3); }
+.pdl-noite { color: var(--marca); }
+.pdl-linha { display: flex; justify-content: space-between; opacity: .75; }
+.pdl-contador { display: flex; align-items: center; gap: var(--e4); }
+.pdl-contador .display { min-width: 2ch; text-align: center; color: var(--marca); }

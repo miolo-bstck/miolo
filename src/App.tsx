@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react';
+import { carregarEdicao, type Origem } from './edicao/carregar';
+import { MOMENTOS, type Edicao, type Versao } from './edicao/tipos';
+import { Capa } from './moldura/Capa';
+import { EscolhaTempo } from './moldura/EscolhaTempo';
+import { Cartao } from './moldura/Cartao';
+import { Navegacao, type Destino } from './moldura/Navegacao';
+import { Icone } from './moldura/Kit';
+
+type Tema = 'sistema' | 'dia' | 'noite';
+
+export default function App() {
+  const [edicao, setEdicao] = useState<Edicao | null>(null);
+  const [origem, setOrigem] = useState<Origem>('amostra');
+  const [tempo, setTempo] = useState<Versao>(() => (Number(localStorage.getItem('miolo:tempo')) || 30) as Versao);
+  const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('miolo:tema') as Tema) || 'sistema');
+  const [destino, setDestino] = useState<Destino>('hoje');
+  const [ehNoite, setEhNoite] = useState(false);
+
+  useEffect(() => { carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); }); }, []);
+  useEffect(() => { localStorage.setItem('miolo:tempo', String(tempo)); }, [tempo]);
+
+  // Noite: automática pelo sistema, ou escolhida (caderno 050). Troca data-tema.
+  useEffect(() => {
+    localStorage.setItem('miolo:tema', tema);
+    const noite = window.matchMedia('(prefers-color-scheme: dark)');
+    const aplicar = () => {
+      const ehNoite = tema === 'noite' || (tema === 'sistema' && noite.matches);
+      document.documentElement.dataset.tema = ehNoite ? 'noite' : 'dia';
+      setEhNoite(ehNoite);
+    };
+    aplicar();
+    noite.addEventListener('change', aplicar);
+    return () => noite.removeEventListener('change', aplicar);
+  }, [tema]);
+
+  // O par do dia vem com a edição: o app troca --escura e --clara, e tudo acompanha.
+  useEffect(() => { if (edicao) document.documentElement.dataset.par = edicao.par; }, [edicao]);
+
+  if (!edicao) return <EstadoDeEspera />;
+
+  // Numeração na ordem do sumário: por momento, depois pela ordem da edição.
+  const itens = MOMENTOS.flatMap((m) => edicao.itens.filter((i) => i.desde <= tempo && i.momento === m.chave));
+  const numeroDe = new Map(itens.map((i, n) => [i.id, n + 1]));
+
+  return (
+    <div className="app">
+      <main className="pagina">
+        {destino === 'hoje' && (
+          <>
+            <Capa edicao={edicao} />
+            <EscolhaTempo tempo={tempo} aoEscolher={setTempo} />
+            <section className="sumario" aria-label="sumário">
+              {MOMENTOS.map((m) => {
+                const doMomento = itens.filter((i) => i.momento === m.chave);
+                if (!doMomento.length) return null;
+                return (
+                  <div key={m.chave} className="momento">
+                    <h2 className="titulo-2 momento-nome">{m.nome}</h2>
+                    {doMomento.map((item) => <Cartao key={item.id} item={item} data={edicao.data} numero={numeroDe.get(item.id) ?? 0} />)}
+                  </div>
+                );
+              })}
+            </section>
+            {origem === 'amostra' && (
+              <p className="margem aviso-amostra">Edição de amostra: o banco ainda não publicou a primeira edição de verdade.</p>
+            )}
+          </>
+        )}
+        {destino !== 'hoje' && <EmObra destino={destino} />}
+        <footer className="rodape-pagina">
+          <button className="botao discreto" onClick={() => setTema(ehNoite ? 'dia' : 'noite')}>
+            <Icone nome="modo-noite" tamanho={18} /> {ehNoite ? 'ver de dia' : 'ver à noite'}
+          </button>
+        </footer>
+      </main>
+      <Navegacao atual={destino} aoIr={setDestino} />
+    </div>
+  );
+}
+
+function EstadoDeEspera() {
+  return <div className="espera" aria-live="polite"><p className="margem">Abrindo a edição de hoje…</p></div>;
+}
+
+const NOMES: Record<Destino, string> = { hoje: 'hoje', edicoes: 'Edições anteriores', album: 'Álbum', 'seu-miolo': 'Seu miolo' };
+
+function EmObra({ destino }: { destino: Destino }) {
+  return (
+    <section className="em-obra">
+      <h1 className="titulo-1">{NOMES[destino]}</h1>
+      <p>Esta parte chega na etapa 3, quando o miolo ganhar conta e memória.</p>
+    </section>
+  );
+}

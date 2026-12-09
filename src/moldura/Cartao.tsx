@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import type { ItemDaEdicao } from '../edicao/tipos';
+import { AREAS } from '../edicao/areas';
+import { ATIVIDADES } from '../atividades/registro';
+import type { ModuloDeAtividade } from '../atividades/contrato';
+import { FaixaDeAzulejo, Icone, Selo } from './Kit';
+import { FatiaDeTempo } from './EscolhaTempo';
+import { useEstadoDoItem } from './estado';
+
+// O cartão que se abre: faixa de azulejo, selo, rótulo da área, título, tempo em fatia.
+export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: string; numero: number }) {
+  const [aberto, setAberto] = useState(false);
+  const area = AREAS[item.area];
+  const { estado, guardar, feito, marcarFeito } = useEstadoDoItem(data, item.id);
+  const corpoId = `cartao-${item.id}`;
+
+  return (
+    <article className={`cartao ${aberto ? 'aberto' : ''} ${feito ? 'feito' : ''}`}>
+      <FaixaDeAzulejo nome={area?.azulejo} altura={18} />
+      <button className="cartao-cabeca" aria-expanded={aberto} aria-controls={corpoId} onClick={() => setAberto(!aberto)}>
+        <span className="cartao-numero rotulo">{String(numero).padStart(2, '0')}</span>
+        {area?.selo && <Selo nome={area.selo} tamanho={40} className="cartao-selo" />}
+        <span className="cartao-textos">
+          <span className="rotulo cartao-area">{area?.nome ?? item.area}</span>
+          <span className="titulo-cartao">{item.titulo}</span>
+        </span>
+        <span className="cartao-tempo corpo-pequeno">
+          {feito ? <Icone nome="feito" tamanho={20} rotulo="feito" /> : <FatiaDeTempo minutos={item.minutos} />} {item.minutos} min
+        </span>
+      </button>
+      {aberto && (
+        <div id={corpoId} className="cartao-corpo">
+          <CorpoDaAtividade item={item} estado={estado} guardar={guardar} terminar={marcarFeito} />
+        </div>
+      )}
+    </article>
+  );
+}
+
+function CorpoDaAtividade({ item, estado, guardar, terminar }: {
+  item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: () => void;
+}) {
+  const carregar = ATIVIDADES[item.formato];
+  const [modulo, setModulo] = useState<ModuloDeAtividade<any, any> | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    carregar?.().then(({ default: m }) => { if (vivo) setModulo(m); });
+    return () => { vivo = false; };
+  }, [carregar]);
+
+  if (!carregar) return <p className="margem">Esta atividade ainda está sendo montada no app. A tela dela já foi aprovada no caderno; logo ela chega aqui.</p>;
+  if (!modulo) return <p className="corpo-pequeno">Abrindo…</p>;
+  return <Montada modulo={modulo} item={item} estado={estado} guardar={guardar} terminar={terminar} />;
+}
+
+function Montada({ modulo, item, estado, guardar, terminar }: {
+  modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: () => void;
+}) {
+  const conteudo = modulo.conferir(item.conteudo);
+  if (!conteudo) return <p className="margem">Este cartão veio incompleto hoje. A gente já está olhando.</p>;
+  const C = modulo.Cartao;
+  return <C item={item} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar} />;
+}

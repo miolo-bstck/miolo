@@ -1,0 +1,43 @@
+/* miolo. · tokens · do caderno 050, sem mudar nenhum valor.
+   As fontes vêm com o app (public/fontes), recortadas para o alfabeto latino:
+   nada depende do Google Fonts nem de internet. */
+@font-face { font-family: 'Caprasimo'; src: url('/fontes/Caprasimo-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Charis SIL'; src: url('/fontes/CharisSIL-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Charis SIL'; src: url('/fontes/CharisSIL-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Charis SIL'; src: url('/fontes/CharisSIL-Italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Kalam'; src: url('/fontes/Kalam-Regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Shrikhand'; src: url('/fontes/Shrikhand-Regular.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --papel: #FFFBF2; --coco: #F8EEDB; --tinta: #2B1D33; --breu: #17111D;
+  --anil-escura: #1F3FA8; --anil-clara: #F4B82E;
+  --jabuticaba-escura: #4C305C; --jabuticaba-clara: #F1A5B8;
+  --mata-escura: #174A34; --mata-clara: #F7A35C;
+  --urucum-escura: #86302A; --urucum-clara: #A8DCD1;
+  --igarape-escura: #0F4C5C; --igarape-clara: #C6DD86;
+
+  /* par do dia: o app troca só estas duas a cada edição */
+  --escura: var(--anil-escura); --clara: var(--anil-clara);
+  /* tema de dia */
+  --fundo: var(--papel); --superficie: var(--coco); --texto: var(--tinta);
+  --marca: var(--escura); --sobre-marca: var(--coco); --destaque: var(--clara); --sobre-destaque: var(--escura); --foco: var(--clara);
+  --linha: rgba(43, 29, 51, .13); --borda: 1.5px solid var(--tinta);
+  --f-display: 'Shrikhand', serif; --f-titulo: 'Caprasimo', serif; --f-corpo: 'Charis SIL', Georgia, serif; --f-margem: 'Kalam', cursive;
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 80px;
+  --canto-pequeno: 10px; --canto-palavra: 12px; --canto-cartao: 20px; --canto-aparelho: 34px; --canto-pilula: 999px;
+  --t-toque: 120ms; --t-tremor: 320ms; --t-abrir: 350ms; --toque-min: 44px;
+}
+[data-par="jabuticaba"] { --escura: var(--jabuticaba-escura); --clara: var(--jabuticaba-clara); }
+[data-par="mata"] { --escura: var(--mata-escura); --clara: var(--mata-clara); }
+[data-par="urucum"] { --escura: var(--urucum-escura); --clara: var(--urucum-clara); }
+[data-par="igarape"] { --escura: var(--igarape-escura); --clara: var(--igarape-clara); }
+/* noite: a escura nunca vira texto */
+[data-tema="noite"] {
+  --fundo: var(--breu); --superficie: var(--tinta); --texto: var(--coco);
+  --marca: var(--clara); --sobre-marca: var(--escura);
+  --linha: rgba(248, 238, 219, .14); --borda: 1.5px solid rgba(248, 238, 219, .35);
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-tremor: 0ms; --t-abrir: 0ms; } }
+[data-movimento="reduzido"] { --t-tremor: 0ms; --t-abrir: 0ms; }
+[data-letra="1"] { font-size: 93.75%; }
+[data-letra="3"] { font-size: 112.5%; }

@@ -1,0 +1,55 @@
+# miolo. · despertador e cópia de segurança, todo dia às 4h de Brasília.
+# Decisão de 9 dez 2026: no plano gratuito do Supabase não há cópia automática
+# e o projeto pausa depois de uma semana parado. Este trabalho resolve os dois, de graça.
+#
+# Precisa de dois segredos no repositório (Settings › Secrets and variables › Actions):
+#   SUPABASE_DB_URL  a conexão "Session pooler" do projeto (Supabase › Connect), com a senha do banco
+#   COPIA_SENHA      uma frase longa só sua; sem ela ninguém abre a cópia, nem o GitHub
+name: despertador e cópia
+
+on:
+  schedule:
+    - cron: '0 7 * * *'   # 7h UTC = 4h em Brasília
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  despertar-e-copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Despertar o banco
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            "https://pjoqjwmemzsybrrxpoot.supabase.co/rest/v1/areas?select=slug&limit=1" \
+            -H "apikey: sb_publishable_nVqVn1CZNFiYRNlEBDKM0Q_D82nZcMM" > /dev/null
+          echo "Banco acordado."
+
+      - name: Copiar o banco
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "Falta o segredo SUPABASE_DB_URL; só o despertador rodou."; exit 0; fi
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" -v "$PWD:/saida" postgres:17 \
+            sh -c 'pg_dump "$PGURL" --no-owner --no-privileges -n public -n interno -n auth -n storage -f /saida/miolo.sql'
+          gzip -9 miolo.sql
+
+      - name: Trancar a cópia
+        env:
+          COPIA_SENHA: ${{ secrets.COPIA_SENHA }}
+        run: |
+          if [ ! -f miolo.sql.gz ]; then exit 0; fi
+          if [ -z "$COPIA_SENHA" ]; then echo "Falta o segredo COPIA_SENHA: a cópia não é guardada sem tranca."; rm miolo.sql.gz; exit 1; fi
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$COPIA_SENHA" \
+            --symmetric --cipher-algo AES256 -o "miolo_$(date -u +%Y-%m-%d).sql.gz.gpg" miolo.sql.gz
+          rm miolo.sql.gz
+
+      - name: Guardar por 30 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ github.run_id }}
+          path: miolo_*.sql.gz.gpg
+          retention-days: 30
+          if-no-files-found: ignore

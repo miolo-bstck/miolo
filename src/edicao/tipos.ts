@@ -1,0 +1,67 @@
+// O formato da edição publicada: é este objeto que fica em edicoes.conteudo,
+// que o app baixa uma vez por dia e guarda no aparelho.
+// Mudou este arquivo? Mude junto a função que congela a edição no banco.
+
+export type Par = 'anil' | 'jabuticaba' | 'mata' | 'urucum' | 'igarape';
+export type Versao = 15 | 30 | 45 | 60;
+export const VERSOES: Versao[] = [15, 30, 45, 60];
+export type Momento = 'pra_comecar' | 'pra_jogar' | 'pra_pensar' | 'pra_levar';
+export type TipoEdicao = 'comum' | 'sexta' | 'sabado' | 'domingo';
+
+export const MOMENTOS: { chave: Momento; nome: string }[] = [
+  { chave: 'pra_comecar', nome: 'pra começar' },
+  { chave: 'pra_jogar', nome: 'pra jogar' },
+  { chave: 'pra_pensar', nome: 'pra pensar' },
+  { chave: 'pra_levar', nome: 'pra levar' },
+];
+
+export type SeloCerteza = 'tem_fonte' | 'hipotese' | 'disputada' | 'lenda';
+
+export interface Fonte {
+  url: string;
+  titulo?: string;
+  tipo: 'oficial' | 'cientifica' | 'acervo' | 'referencia';
+  selo: SeloCerteza;
+  consultadoEm: string; // AAAA-MM-DD
+}
+
+export interface ItemDaEdicao {
+  id: string;
+  formato: string;        // slug do formato, igual ao da tabela formatos
+  area: string;           // slug da área
+  momento: Momento;
+  desde: Versao;          // a partir de qual versão o item aparece
+  minutos: number;
+  titulo?: string;
+  abertura?: string;
+  miolo?: string;
+  fecho?: string;
+  praIrAlem?: string;
+  conteudo: unknown;      // o próprio do formato, conferido pelo molde do módulo
+  versaoMolde: number;
+  fontes: Fonte[];
+}
+
+export interface Capa {
+  molde: 'empilhado' | 'palavra-gigante' | 'titulo-na-faixa' | 'em-arco';
+  manchete: string;
+  chamada?: string;
+  itemDaManchete?: string;
+}
+
+export interface Edicao {
+  data: string;           // AAAA-MM-DD, horário de Brasília
+  numero: number;
+  tipo: TipoEdicao;
+  par: Par;
+  capa: Capa;
+  itens: ItemDaEdicao[];
+}
+
+export const NOMES_DOS_PARES: Record<Par, string> = {
+  anil: 'Anil e Manga',
+  jabuticaba: 'Jabuticaba e Goiaba',
+  mata: 'Mata e Caju',
+  urucum: 'Urucum e Água-marinha',
+  igarape: 'Igarapé e Cana',
+};

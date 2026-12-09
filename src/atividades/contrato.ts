@@ -1,0 +1,29 @@
+import type { ComponentType } from 'react';
+import type { ItemDaEdicao } from '../edicao/tipos';
+
+// O combinado entre a moldura e cada atividade (caderno 200, "As telas").
+// Toda atividade nova entra assim: um módulo que cumpre este contrato,
+// registrado em registro.ts, e uma linha na tabela formatos. Nada mais muda.
+
+export interface ParaRecapitular {
+  resumo: string;            // uma linha para o Recapitulando de sábado
+  minutos?: number;          // só para o Recapitulando, nunca vira placar
+  dicas?: number;
+}
+
+export interface PropsDaAtividade<C, E> {
+  item: ItemDaEdicao;
+  conteudo: C;
+  estado: E | undefined;     // onde a pessoa parou (fica no aparelho; com conta, também no banco)
+  guardarEstado: (estado: E) => void;
+  terminar: (recap?: ParaRecapitular) => void;
+}
+
+export interface ModuloDeAtividade<C = unknown, E = unknown> {
+  formato: string;
+  versaoMolde: number;
+  // Confere o conteúdo que veio do banco. Devolve null se não serve:
+  // aí a moldura mostra um aviso gentil no lugar do cartão, sem quebrar a edição.
+  conferir: (conteudo: unknown) => C | null;
+  Cartao: ComponentType<PropsDaAtividade<C, E>>;
+}
