@@ -13,7 +13,8 @@ insert into public.edicoes (data, numero, tipo, par, capa) values (
     "saudacao": "Esta é a edição de estreia: dez minutos para conhecer a casa. Amanhã começa a edição de todo dia.",
     "fecho": { "titulo": "fim da estreia.", "texto": "amanhã às 7h chega a sua primeira edição de todo dia." }
   }'::jsonb
-);
+)
+on conflict (data) do nothing;
 
 with
 palavra as (
@@ -78,8 +79,8 @@ como as (
   ) returning id
 )
 insert into public.edicao_itens (edicao, item, ordem, momento, desde_versao)
-select '2026-12-09', id, 1, 'pra_comecar', 15 from palavra
-union all select '2026-12-09', id, 2, 'pra_jogar', 15 from quatro
-union all select '2026-12-09', id, 3, 'pra_levar', 15 from pergunta
-union all select '2026-12-09', id, 4, 'pra_saber', 15 from como;
+select date '2026-12-09', id, 1, 'pra_comecar'::public.momento, 15 from palavra
+union all select date '2026-12-09', id, 2, 'pra_jogar'::public.momento, 15 from quatro
+union all select date '2026-12-09', id, 3, 'pra_levar'::public.momento, 15 from pergunta
+union all select date '2026-12-09', id, 4, 'pra_saber'::public.momento, 15 from como;
 -- (a fonte da palavra entra pelo próprio with: no Postgres, todo insert dentro do with roda.)
