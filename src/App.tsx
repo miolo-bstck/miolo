@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { carregarEdicao, carregarProva, type Origem } from './edicao/carregar';
+import { carregarEdicao, carregarEstreia, carregarProva, estreiaFeitaNaConta, estreiaFeitaNoAparelho, levarEstreiaParaConta, marcarEstreiaFeita, type Origem } from './edicao/carregar';
+import { estaFeito } from './moldura/estado';
 import { FaixaDaProva } from './edicao/Prova';
 import { MOMENTOS, type Edicao, type Versao } from './edicao/tipos';
 import { Capa, FechoDaEdicao } from './moldura/Capa';
@@ -20,7 +21,7 @@ export default function App() {
   const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('miolo:tema') as Tema) || 'sistema');
   const [destinoEscolhido, setDestino] = useState<Destino>('hoje');
   // Quem volta do e-mail de "esqueci a senha" cai direto na senha nova.
-  const { recuperandoSenha, nome } = useConta();
+  const { recuperandoSenha, nome, sessao } = useConta();
   const destino: Destino = recuperandoSenha ? 'seu-miolo' : destinoEscolhido;
   const [ehNoite, setEhNoite] = useState(false);
 
@@ -36,8 +37,35 @@ export default function App() {
       });
       return;
     }
-    carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); });
+    // Quem ainda não fez a estreia recebe a estreia, em qualquer dia (curadoria de 9 dez, 3h08).
+    (async () => {
+      if (!estreiaFeitaNoAparelho() && !(await estreiaFeitaNaConta())) {
+        const estreia = await carregarEstreia();
+        if (estreia) { setEdicao(estreia); setOrigem('estreia'); return; }
+      }
+      const { edicao, origem } = await carregarEdicao();
+      setEdicao(edicao); setOrigem(origem);
+    })();
   }, [diaDaProva]);
+
+  const pessoa = sessao?.user.id;
+  useEffect(() => { if (pessoa) levarEstreiaParaConta(pessoa); }, [pessoa]);
+
+  // Os cartões avisam quando ficam feitos; a estreia só abre a edição do dia com os quatro feitos.
+  const [, setFeitos] = useState(0);
+  useEffect(() => {
+    const contar = () => setFeitos((n) => n + 1);
+    window.addEventListener('miolo:feito', contar);
+    return () => window.removeEventListener('miolo:feito', contar);
+  }, []);
+
+  async function abrirEdicaoDoDia() {
+    await marcarEstreiaFeita();
+    setEdicao(null);
+    const { edicao, origem } = await carregarEdicao();
+    setEdicao(edicao); setOrigem(origem);
+    window.scrollTo(0, 0);
+  }
   useEffect(() => { localStorage.setItem('miolo:tempo', String(tempo)); }, [tempo]);
 
   // Noite: automática pelo sistema, ou escolhida (caderno 050). Troca data-tema.
@@ -87,6 +115,13 @@ export default function App() {
               })}
             </section>
             <FechoDaEdicao edicao={edicao} />
+            {origem === 'estreia' && (
+              <div className="fim-da-estreia">
+                {edicao.itens.every((i) => estaFeito(edicao.data, i.id))
+                  ? <button className="botao" onClick={abrirEdicaoDoDia}>abrir a edição de hoje</button>
+                  : <p className="margem">Termine os cartões da estreia para abrir a edição de hoje.</p>}
+              </div>
+            )}
             {origem === 'amostra' && (
               <p className="margem aviso-amostra">Edição de amostra: o banco ainda não publicou a primeira edição de verdade.</p>
             )}

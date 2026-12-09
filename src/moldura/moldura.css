@@ -106,3 +106,5 @@
 .fecho-edicao .titulo-2 { color: var(--marca); }
 .faixa-prova-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--e2); width: 100%; }
 .faixa-prova-lista li { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); }
+.fim-da-estreia { display: grid; justify-items: center; text-align: center; }
+.fim-da-estreia p { margin: 0; }
