@@ -1,0 +1,12 @@
+// miolo. · como o Cloudflare publica o app: só arquivos estáticos, saídos de "npm run build".
+// "main" vira a banca; cada ramo de PR ganha um endereço de prova.
+{
+  "name": "miolo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  // cada ramo de PR vira uma prova com endereço próprio
+  "previews": {}
+}
