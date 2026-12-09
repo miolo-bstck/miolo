@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { carregarEdicao, carregarProva, type Origem } from './edicao/carregar';
 import { FaixaDaProva } from './edicao/Prova';
 import { MOMENTOS, type Edicao, type Versao } from './edicao/tipos';
-import { Capa } from './moldura/Capa';
+import { Capa, FechoDaEdicao } from './moldura/Capa';
 import { EscolhaTempo } from './moldura/EscolhaTempo';
 import { Cartao } from './moldura/Cartao';
 import { Navegacao, type Destino } from './moldura/Navegacao';
@@ -20,16 +20,17 @@ export default function App() {
   const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('miolo:tema') as Tema) || 'sistema');
   const [destinoEscolhido, setDestino] = useState<Destino>('hoje');
   // Quem volta do e-mail de "esqueci a senha" cai direto na senha nova.
-  const { recuperandoSenha } = useConta();
+  const { recuperandoSenha, nome } = useConta();
   const destino: Destino = recuperandoSenha ? 'seu-miolo' : destinoEscolhido;
   const [ehNoite, setEhNoite] = useState(false);
 
   const [diaDaProva] = useState(() => new URLSearchParams(window.location.search).get('prova'));
   const [erroDaProva, setErroDaProva] = useState<string | null>(null);
+  const [pendentes, setPendentes] = useState<string[]>([]);
   useEffect(() => {
     if (diaDaProva) {
-      carregarProva(diaDaProva).then(({ edicao, erro }) => {
-        if (edicao) { setEdicao(edicao); setOrigem('prova'); return; }
+      carregarProva(diaDaProva).then(({ edicao, pendentes, erro }) => {
+        if (edicao) { setEdicao(edicao); setOrigem('prova'); setPendentes(pendentes ?? []); return; }
         setErroDaProva(erro ?? null);
         carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); });
       });
@@ -59,7 +60,9 @@ export default function App() {
   if (!edicao) return <EstadoDeEspera />;
 
   // Numeração na ordem do sumário: por momento, depois pela ordem da edição.
-  const itens = MOMENTOS.flatMap((m) => edicao.itens.filter((i) => i.desde <= tempo && i.momento === m.chave));
+  // A estreia tem os seus dez minutos fixos (026): sem escolha de tempo.
+  const ehEstreia = edicao.capa.molde === 'palavra-gigante';
+  const itens = MOMENTOS.flatMap((m) => edicao.itens.filter((i) => (ehEstreia || i.desde <= tempo) && i.momento === m.chave));
   const numeroDe = new Map(itens.map((i, n) => [i.id, n + 1]));
 
   return (
@@ -67,10 +70,10 @@ export default function App() {
       <main className="pagina">
         {destino === 'hoje' && (
           <>
-            {origem === 'prova' && <FaixaDaProva dia={edicao.data} />}
+            {origem === 'prova' && <FaixaDaProva edicao={edicao} pendentes={pendentes} aoConferir={(id) => setPendentes((p) => p.filter((x) => x !== id))} />}
             {erroDaProva && <p className="corpo-pequeno faixa-prova" role="alert">{erroDaProva}</p>}
-            <Capa edicao={edicao} />
-            <EscolhaTempo tempo={tempo} aoEscolher={setTempo} />
+            <Capa edicao={edicao} nome={nome || undefined} />
+            {!ehEstreia && <EscolhaTempo tempo={tempo} aoEscolher={setTempo} />}
             <section className="sumario" aria-label="sumário">
               {MOMENTOS.map((m) => {
                 const doMomento = itens.filter((i) => i.momento === m.chave);
@@ -83,6 +86,7 @@ export default function App() {
                 );
               })}
             </section>
+            <FechoDaEdicao edicao={edicao} />
             {origem === 'amostra' && (
               <p className="margem aviso-amostra">Edição de amostra: o banco ainda não publicou a primeira edição de verdade.</p>
             )}

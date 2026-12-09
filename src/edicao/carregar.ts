@@ -54,12 +54,18 @@ function lerGuardada(): Edicao | null {
 
 // A prova (caderno 200, "prova e banca"): a casa abre ?prova=AAAA-MM-DD e vê a edição
 // como vai sair, antes de publicar. Nada disso vai para o aparelho de ninguém.
-export async function carregarProva(dia: string): Promise<{ edicao: Edicao | null; erro?: string }> {
+export async function carregarProva(dia: string): Promise<{ edicao: Edicao | null; pendentes?: string[]; erro?: string }> {
   await banco.auth.getSession();
   const { data, error } = await banco.rpc('ver_prova', { dia });
   if (error) return { edicao: null, erro: error.message.includes('casa') ? 'A prova é só para a casa. Entre com a conta da casa.' : 'Não deu para abrir a prova agora.' };
   if (!data) return { edicao: null, erro: `Não há edição montada para ${dia}.` };
-  return { edicao: data as Edicao };
+  const { pendentes, ...edicao } = data as Edicao & { pendentes?: string[] };
+  return { edicao, pendentes: pendentes ?? [] };
+}
+
+export async function marcarRevisado(item: string): Promise<boolean> {
+  const { error } = await banco.rpc('marcar_revisado', { qual: item });
+  return !error;
 }
 
 export async function publicarEdicao(dia: string): Promise<string | null> {
