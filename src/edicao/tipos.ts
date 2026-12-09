@@ -60,7 +60,8 @@ export interface Capa {
 
 export interface Edicao {
   data: string;           // AAAA-MM-DD, horário de Brasília
-  numero: number;
+  numero: number | null;  // a estreia não tem número: não entra na série
+  estreia?: boolean;      // a edição à parte de quem chega (026), sempre a mesma
   tipo: TipoEdicao;
   par: Par;
   capa: Capa;

@@ -26,7 +26,7 @@ export function FaixaDaProva({ edicao, pendentes, aoConferir }: { edicao: Edicao
 
   return (
     <div className="faixa-prova" role="region" aria-label="prova">
-      <p className="rotulo">prova · nº {edicao.numero} · {dataPorExtenso(dia)} · só a casa vê</p>
+      <p className="rotulo">prova · {edicao.estreia ? 'estreia' : `nº ${edicao.numero}`} · {dataPorExtenso(dia)} · só a casa vê</p>
       {estado === 'publicada' && <p className="corpo-pequeno">Publicada. A partir do dia dela, todo mundo recebe esta edição.</p>}
 
       {estado !== 'publicada' && aConferir.length > 0 && (

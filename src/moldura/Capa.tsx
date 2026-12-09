@@ -18,7 +18,7 @@ export function Capa({ edicao, nome }: { edicao: Edicao; nome?: string }) {
     <header className="capa">
       <FaixaDeAzulejo nome={azulejo} altura={24} className="capa-faixa" />
       <p className="rotulo capa-data">
-        {dataPorExtenso(edicao.data, false)}<span className="capa-numero"> · {edicao.numero > 0 ? `nº ${edicao.numero}` : 'amostra'}</span>
+        {dataPorExtenso(edicao.data, false)}<span className="capa-numero"> · {edicao.numero && edicao.numero > 0 ? `nº ${edicao.numero}` : 'amostra'}</span>
       </p>
 
       <div className="capa-painel">
@@ -67,7 +67,7 @@ function CapaDaEstreia({ edicao, nome }: { edicao: Edicao; nome?: string }) {
       <FaixaDeAzulejo nome="confete" altura={24} className="capa-faixa" />
       <div className="capa-painel capa-estreia">
         <p className="rotulo capa-estreia-rotulo">
-          <span>{capa.rotulo ?? 'edição de estreia'}</span><span className="capa-estreia-numero">nº {edicao.numero}</span>
+          <span>{capa.rotulo ?? 'edição de estreia'}</span><span className="capa-estreia-numero">nº {edicao.numero ?? 1}</span>
         </p>
         <h1 className="capa-estreia-palavra" aria-label={palavra}>
           {Array.from(palavra).map((l, n) => (
