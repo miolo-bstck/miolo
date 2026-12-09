@@ -12,6 +12,8 @@ export default defineConfig({
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     serviceWorkers: 'block',
+    // Sem animação por padrão, para os testes não esperarem azulejo; um teste liga de propósito.
+    reducedMotion: 'reduce',
     trace: 'retain-on-failure',
     // Fora do GitHub, dá para apontar um Chrome já instalado: CHROME_PATH=/caminho/do/chrome
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},

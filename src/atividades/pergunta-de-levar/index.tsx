@@ -52,7 +52,7 @@ function Cartao({ conteudo, estado, guardarEstado, terminar, pessoa }: PropsDaAt
 
       {fase === 'manha' && (
         <div className="pdl-acoes">
-          <button className="botao" onClick={() => ir('levando')}>levar comigo</button>
+          <button className="botao" onClick={() => { ir('levando'); terminar({ resumo: conteudo.pergunta }); }}>levar comigo</button>
           <button className="botao discreto" onClick={() => ir('noite')}>quero responder agora</button>
         </div>
       )}
@@ -91,7 +91,13 @@ function Cartao({ conteudo, estado, guardarEstado, terminar, pessoa }: PropsDaAt
         </div>
       )}
 
-      {fase === 'guardada' && <p className="margem" aria-live="polite">Guardada no seu diário de perguntas.</p>}
+      {fase === 'guardada' && pessoa.comConta && <p className="margem" aria-live="polite">Guardada no seu diário de perguntas.</p>}
+      {fase === 'guardada' && !pessoa.comConta && (
+        <p className="margem" aria-live="polite">
+          Guardada neste aparelho. Com a conta, ela vai para o seu diário de perguntas.{' '}
+          <button className="botao discreto" onClick={pessoa.pedirConta}>criar a conta</button>
+        </p>
+      )}
       {fase === 'hoje-nao' && <p className="margem" aria-live="polite">Página em branco no diário. Amanhã tem outra.</p>}
     </div>
   );

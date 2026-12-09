@@ -67,7 +67,9 @@ function CapaDaEstreia({ edicao, nome }: { edicao: Edicao; nome?: string }) {
       <FaixaDeAzulejo nome="confete" altura={24} className="capa-faixa" />
       <div className="capa-painel capa-estreia">
         <p className="rotulo capa-estreia-rotulo">
-          <span>{capa.rotulo ?? 'edição de estreia'}</span><span className="capa-estreia-numero">nº {edicao.numero ?? 1}</span>
+          <span>{capa.rotulo ?? 'edição de estreia'}</span>
+          {/* A estreia não tem número (curadoria de 9 dez, 3h08). */}
+          {edicao.numero ? <span className="capa-estreia-numero">nº {edicao.numero}</span> : null}
         </p>
         <h1 className="capa-estreia-palavra" aria-label={palavra}>
           {Array.from(palavra).map((l, n) => (

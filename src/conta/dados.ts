@@ -7,15 +7,37 @@ const TABELAS_DA_PESSOA = [
 ] as const;
 const COFRES = ['criacoes', 'livros'] as const;
 
+// O nome fica também no aparelho: de manhã, sem internet, a capa ainda diz bom dia pelo nome
+// e a pessoa não volta para a tela de "como a gente te chama?".
+const CHAVE_NOME = 'miolo:nome';
+
 export async function lerNome(): Promise<string> {
-  const { data } = await banco.from('perfis').select('nome').maybeSingle();
-  return data?.nome ?? '';
+  const doAparelho = () => localStorage.getItem(CHAVE_NOME) || 'você';
+  // Sem internet, o banco tem 4 segundos; depois vale o nome guardado no aparelho.
+  const relogio = new AbortController();
+  const prazo = setTimeout(() => relogio.abort(), 4000);
+  let resposta;
+  try {
+    resposta = await banco.from('perfis').select('nome').abortSignal(relogio.signal).maybeSingle();
+  } catch {
+    return doAparelho();
+  } finally {
+    clearTimeout(prazo);
+  }
+  const { data, error } = resposta;
+  if (error) return doAparelho();
+  const nome = data?.nome ?? '';
+  if (nome) localStorage.setItem(CHAVE_NOME, nome); else localStorage.removeItem(CHAVE_NOME);
+  return nome;
 }
 
 export async function salvarNome(pessoa: string, nome: string): Promise<boolean> {
   const { error } = await banco.from('perfis').update({ nome: nome.trim() || null }).eq('pessoa', pessoa);
+  if (!error) localStorage.setItem(CHAVE_NOME, nome.trim());
   return !error;
 }
+
+export function esquecerNomeNoAparelho() { localStorage.removeItem(CHAVE_NOME); }
 
 async function arquivosDoCofre(cofre: string, pessoa: string, pasta = pessoa): Promise<string[]> {
   const { data } = await banco.storage.from(cofre).list(pasta, { limit: 1000 });
@@ -68,6 +90,9 @@ export async function apagarConta(pessoa: string): Promise<boolean> {
   if (error) return false;
   await banco.auth.signOut({ scope: 'local' });
   // O que ficou no aparelho também vai embora.
-  Object.keys(localStorage).filter((k) => k.startsWith('miolo:feito:')).forEach((k) => localStorage.removeItem(k));
+  // Quem apaga a conta volta para a abertura, como quem chega pela primeira vez.
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith('miolo:feito:') || ['miolo:nome', 'miolo:estreia-feita', 'miolo:primeira-vez', 'miolo:ja-teve-conta'].includes(k))
+    .forEach((k) => localStorage.removeItem(k));
   return true;
 }

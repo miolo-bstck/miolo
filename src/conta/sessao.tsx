@@ -9,6 +9,7 @@ import { lerNome } from './dados';
 interface Conta {
   sessao: Session | null;
   nome: string;                   // como a pessoa quer ser chamada (A6); vazio sem conta
+  nomeLido: boolean;              // com conta: já leu o nome no banco (vazio = ainda não escolheu)
   mudarNome: (n: string) => void;
   carregando: boolean;
   recuperandoSenha: boolean;      // voltou do e-mail de "esqueci a senha"
@@ -25,12 +26,16 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true);
   const [recuperandoSenha, setRecuperandoSenha] = useState(false);
   const [folhaAberta, setFolhaAberta] = useState(false);
-  const [nome, setNome] = useState('');
+  const [lido, setLido] = useState<{ pessoa: string; nome: string } | null>(null);
   const pessoa = sessao?.user.id;
+  // O nome lido vale só para a pessoa que está dentro agora.
+  // Enquanto o banco não responde, vale o nome guardado no aparelho (a manhã sem internet não espera).
+  const nome = pessoa && lido?.pessoa === pessoa ? lido.nome : pessoa ? localStorage.getItem('miolo:nome') : null;
+  const setNome = (n: string) => { if (pessoa) setLido({ pessoa, nome: n }); };
 
   useEffect(() => {
     let vivo = true;
-    if (pessoa) lerNome().then((n) => { if (vivo) setNome(n); });
+    if (pessoa) lerNome().then((n) => { if (vivo) setLido({ pessoa, nome: n }); });
     return () => { vivo = false; };
   }, [pessoa]);
 
@@ -45,7 +50,7 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
 
   return (
     <ContextoDaConta.Provider value={{
-      sessao, nome: sessao ? nome : '', mudarNome: setNome, carregando, recuperandoSenha,
+      sessao, nome: sessao ? nome ?? '' : '', nomeLido: !!sessao && nome !== null, mudarNome: setNome, carregando, recuperandoSenha,
       fimDaRecuperacao: () => setRecuperandoSenha(false),
       folhaAberta, pedirConta: () => setFolhaAberta(true), fecharFolha: () => setFolhaAberta(false),
     }}>

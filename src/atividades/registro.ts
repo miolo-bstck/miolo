@@ -8,5 +8,8 @@ export const ATIVIDADES: Record<string, Carregador> = {
   'pergunta-de-levar': () => import('./pergunta-de-levar'),
   'quatro-de-quatro': () => import('./quatro-de-quatro'),
   'palavra-do-dia': () => import('./palavra-do-dia'),
+  'como-funciona-o-miolo': () => import('./como-funciona'),
+  // A estreia guardada no aparelho antes da migração 8 ainda chama pelo slug antigo.
+  // O "Como funciona" de Política (053) vai ganhar módulo próprio quando for desenhado.
   'como-funciona': () => import('./como-funciona'),
 };

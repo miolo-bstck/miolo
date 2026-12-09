@@ -51,6 +51,11 @@ export function Azulejado({ nome, modulo = 24 }: { nome?: string; modulo?: numbe
   );
 }
 
+// Um azulejo só, do tamanho pedido. Serve para a abertura (1B) e a transição (A8),
+// que montam e desmontam o painel peça por peça.
+export const Azulejo = ({ nome, tamanho = 48, className }: { nome: string; tamanho?: number | string; className?: string }) =>
+  <Desenho svg={pegar(azulejos, 'azulejos', nome)} tamanho={tamanho} className={className} />;
+
 // Faixa de azulejos (topo do cartão, caderno 021; separadores da capa).
 export const FaixaDeAzulejo = ({ nome, altura = 20, className }: { nome?: string; altura?: number; className?: string }) => (
   <div className={`faixa-azulejo ${className ?? ''}`} style={{ height: altura }} aria-hidden>
