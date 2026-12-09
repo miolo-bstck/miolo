@@ -11,6 +11,8 @@ import { Assinatura, Icone } from '../moldura/Kit';
 import { SeuMiolo } from '../conta/SeuMiolo';
 import { FolhaDeGuardar } from '../conta/FolhaDeGuardar';
 import { useConta } from '../conta/sessao';
+import { useEhDaCasa } from '../casa/dados';
+import { PainelDaCasa } from '../casa/Painel';
 
 // A revista: a edição do dia (ou a prova da casa) com capa, tempo, sumário e cartões.
 // O fluxo de primeira vez, que decide quando ela aparece, mora em App.tsx; a estreia, em primeira-vez/Estreia.tsx.
@@ -35,6 +37,7 @@ export function Revista({ modo, diaDaProva, noite, visita = false, aoCriarConta 
   const destino: Destino = recuperandoSenha ? 'seu-miolo' : destinoEscolhido;
   const [erroDaProva, setErroDaProva] = useState<string | null>(null);
   const [pendentes, setPendentes] = useState<string[]>([]);
+  const daCasa = useEhDaCasa();
 
   // O app aberto de um dia para o outro troca de edição sozinho quando a pessoa volta a ele.
   useEffect(() => {
@@ -65,9 +68,18 @@ export function Revista({ modo, diaDaProva, noite, visita = false, aoCriarConta 
   // O par do dia vem com a edição: o app troca --escura e --clara, e tudo acompanha.
   useEffect(() => { if (edicao && edicao !== 'sem-edicao') document.documentElement.dataset.par = edicao.par; }, [edicao]);
 
+  // A prova abre no cartão que a casa pediu no painel (?prova=dia#item-id).
+  useEffect(() => {
+    if (origem !== 'prova' || !window.location.hash.startsWith('#item-')) return;
+    const t = window.setTimeout(() => document.querySelector(`[data-item="${window.location.hash.slice(6)}"]`)?.scrollIntoView({ block: 'start' }), 200);
+    return () => window.clearTimeout(t);
+  }, [origem, edicao]);
+
+  const ir = (d: Destino) => { setDestino(d); window.scrollTo(0, 0); };
+  if (destino === 'casa' && daCasa) return <PainelDaCasa aoIr={ir} />;
   if (!edicao) return <EstadoDeEspera />;
   if (edicao === 'sem-edicao') return (
-    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} visita={visita ? aoCriarConta : undefined}>
+    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} comCasa={daCasa} visita={visita ? aoCriarConta : undefined}>
       {destino === 'hoje' ? <SemEdicao /> : destino === 'seu-miolo' ? <SeuMiolo /> : <EmObra destino={destino} />}
     </Moldura>
   );
@@ -78,7 +90,7 @@ export function Revista({ modo, diaDaProva, noite, visita = false, aoCriarConta 
   const itens = MOMENTOS.flatMap((m) => edicao.itens.filter((i) => (ehEstreia || i.desde <= tempo) && i.momento === m.chave));
   const numeroDe = new Map(itens.map((i, n) => [i.id, n + 1]));
   return (
-    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} visita={visita ? aoCriarConta : undefined}>
+    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} comCasa={daCasa} visita={visita ? aoCriarConta : undefined}>
         {destino === 'hoje' && (
           <>
             {origem === 'prova' && <FaixaDaProva edicao={edicao} pendentes={pendentes} aoConferir={(id) => setPendentes((p) => p.filter((x) => x !== id))} />}
@@ -112,8 +124,8 @@ export function Revista({ modo, diaDaProva, noite, visita = false, aoCriarConta 
 }
 
 // A casa em volta de qualquer tela da revista: a página, o rodapé com a noite e os menus.
-function Moldura({ destino, aoIr, noite, comMenus, visita, children }: {
-  destino: Destino; aoIr: (d: Destino) => void; noite: Noite; comMenus: boolean; visita?: () => void; children: ReactNode;
+function Moldura({ destino, aoIr, noite, comMenus, comCasa = false, visita, children }: {
+  destino: Destino; aoIr: (d: Destino) => void; noite: Noite; comMenus: boolean; comCasa?: boolean; visita?: () => void; children: ReactNode;
 }) {
   const [sobe, setSobe] = useState(false);
   useEffect(() => { const t = window.setTimeout(() => setSobe(true), 400); return () => window.clearTimeout(t); }, []);
@@ -127,7 +139,7 @@ function Moldura({ destino, aoIr, noite, comMenus, visita, children }: {
           </button>
         </footer>
       </main>
-      {comMenus && <div className={`nav-sobe ${sobe ? 'sobe' : ''}`}><Navegacao atual={destino} aoIr={(d) => { aoIr(d); window.scrollTo(0, 0); }} /></div>}
+      {comMenus && <div className={`nav-sobe ${sobe ? 'sobe' : ''}`}><Navegacao atual={destino} comCasa={comCasa} aoIr={(d) => { aoIr(d); window.scrollTo(0, 0); }} /></div>}
       {visita && (
         <div className={`pv visita ${sobe ? 'sobe' : ''}`} role="region" aria-label="visitante">
           <span>O que você fizer hoje fica só neste aparelho.</span>
@@ -173,7 +185,7 @@ export function EstadoDeEspera() {
   return <div className="espera" aria-live="polite"><p className="margem">Abrindo a edição de hoje…</p></div>;
 }
 
-const NOMES: Record<Destino, string> = { hoje: 'hoje', edicoes: 'Edições anteriores', album: 'Álbum', 'seu-miolo': 'Seu miolo' };
+const NOMES: Record<Destino, string> = { hoje: 'hoje', edicoes: 'Edições anteriores', album: 'Álbum', 'seu-miolo': 'Seu miolo', casa: 'Painel da casa' };
 
 function EmObra({ destino }: { destino: Destino }) {
   return (

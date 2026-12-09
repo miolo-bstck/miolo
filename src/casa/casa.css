@@ -1,0 +1,91 @@
+/* miolo. · o painel da casa (caderno 205). Não muda com o par do dia: ação em tinta (coco à noite),
+   aviso na clara do anil. A forma muda pela largura, a partir de 840 px. */
+.casa {
+  --escura: var(--anil-escura); --clara: var(--anil-clara);
+  --acao: var(--tinta); --sobre-acao: var(--coco); --aviso: var(--anil-clara); --sobre-aviso: var(--tinta);
+  --marca: var(--acao); --linha-forte: rgba(43, 29, 51, .55);
+  container-type: inline-size; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--fundo); color: var(--texto); font-size: 16px;
+}
+[data-tema="noite"] .casa { --acao: var(--coco); --sobre-acao: var(--breu); --sobre-aviso: var(--breu); --linha-forte: rgba(248, 238, 219, .5); }
+.casa p { margin: 0; }
+.casa button { font: inherit; color: inherit; cursor: pointer; }
+.casa button:focus-visible { outline: 3px solid var(--aviso); outline-offset: 2px; }
+
+.casa-faixa { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1.5px dashed var(--linha-forte); background: var(--superficie); }
+.casa-assin { font: 400 20px/1 var(--f-display); }
+.casa-rot { font: 700 10.5px var(--f-corpo); letter-spacing: .16em; text-transform: uppercase; }
+.casa-abas { display: flex; gap: 4px; padding: 10px 12px 0; border-bottom: 1px solid var(--linha); overflow-x: auto; }
+.casa .casa-aba { border: 0; background: none; padding: 8px 10px 10px; font: 16px var(--f-titulo); opacity: .6; border-bottom: 3px solid transparent; white-space: nowrap; }
+.casa .casa-aba[aria-current="page"] { opacity: 1; border-color: var(--acao); }
+.casa-corpo { flex: 1; display: flex; min-height: 0; }
+.casa-trilho { display: none; }
+.casa-main { flex: 1; padding: 16px 16px calc(var(--e8) + var(--e5)); display: grid; gap: 16px; align-content: start; min-width: 0; }
+.casa-nav .navegacao { z-index: 3; }
+
+@container (min-width: 840px) {
+  .casa-abas, .casa-nav { display: none; }
+  .casa-trilho { display: flex; flex-direction: column; gap: 4px; width: 212px; flex: none; padding: 18px 12px; border-right: 1px solid var(--linha); }
+  .casa-main { padding: 24px 32px 48px; }
+  .casa-dois { grid-template-columns: minmax(0, 1fr) 330px; }
+  .casa-titulo { font-size: 32px; }
+}
+.casa .casa-trilho > button { border: 0; background: none; text-align: left; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font: 17px var(--f-titulo); }
+.casa .casa-trilho > button[aria-current="page"] { background: var(--superficie); }
+.casa-cont { margin-left: auto; font: 700 12px var(--f-corpo); background: var(--aviso); color: var(--sobre-aviso); border-radius: 10px; padding: 1px 7px; }
+.casa-trilho-pe { margin-top: auto; font-size: 13px; padding: 10px 12px; display: grid; gap: 4px; }
+.casa-trilho-pe p { opacity: .7; }
+
+/* peças */
+.casa-rotulo { font: 700 10.5px var(--f-corpo); letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.casa-titulo { font: 400 26px/1.1 var(--f-titulo); margin: 2px 0 4px; text-wrap: balance; }
+.casa-titulo-m { font: 400 20px/1.15 var(--f-titulo); margin: 0; text-wrap: balance; }
+.casa-peq { font-size: 14px; line-height: 1.45; }
+.casa-nota { font: 16px/1.35 var(--f-margem); }
+.casa-erro { color: var(--texto); border-left: 3px solid var(--aviso); padding-left: 8px; }
+.casa .casa-link { border: 0; background: none; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.casa-cartao { background: var(--superficie); border-radius: 18px; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.casa-dois { display: grid; gap: 16px; }
+.casa-coluna { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.casa-entre { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+.casa .casa-bt { font: 16px var(--f-titulo); border-radius: 999px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--acao); background: var(--acao); color: var(--sobre-acao); }
+.casa .casa-bt.sec { background: transparent; color: var(--texto); }
+.casa .casa-bt.peq { min-height: 36px; padding: 0 14px; font-size: 14px; }
+.casa .casa-bt[disabled] { opacity: .35; cursor: default; }
+.casa-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.casa-est { display: inline-flex; align-items: center; gap: 6px; font: 14px var(--f-corpo); white-space: nowrap; }
+.casa-est svg { width: 16px; height: 16px; flex: none; }
+
+/* hoje */
+.casa-lista-rev { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.casa-rev { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--fundo); }
+.casa .casa-caixinha { width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--linha-forte); background: none; display: grid; place-items: center; padding: 0; }
+.casa .casa-caixinha[aria-pressed="true"] { background: var(--acao); border-color: var(--acao); color: var(--sobre-acao); opacity: 1; }
+.casa-caixinha svg { width: 16px; height: 16px; }
+.casa-rev-t { display: grid; line-height: 1.25; min-width: 0; }
+.casa-rev-t b { font: 400 16px var(--f-titulo); }
+.casa-rev-t span { font-size: 13px; opacity: .75; }
+.casa-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.casa .casa-dia { border: 1.5px solid var(--linha-forte); border-radius: 12px; padding: 8px 2px; display: grid; justify-items: center; gap: 2px; background: none; min-height: 84px; }
+.casa .casa-dia.vazia { border-style: dashed; }
+.casa .casa-dia.hoje { background: var(--fundo); }
+.casa .casa-dia.foco { border: 2px solid var(--acao); }
+.casa-dia b { font: 400 22px/1 var(--f-titulo); }
+.casa-dia small { font-size: 11px; letter-spacing: .06em; }
+.casa-dia .casa-est svg { width: 15px; height: 15px; }
+.casa-aviso { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--aviso) 26%, transparent); }
+.casa-ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--aviso); margin-top: 6px; box-shadow: 0 0 0 2px var(--fundo); }
+.casa-mini-estoque { display: grid; gap: 8px; }
+.casa-me { display: grid; grid-template-columns: 1fr auto; font-size: 14px; gap: 2px 8px; }
+.casa-me i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--linha); position: relative; overflow: hidden; }
+.casa-me i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--acao); border-radius: 3px; }
+.casa-me.baixo i::after { background: var(--aviso); }
+
+/* folha de publicar */
+.casa-veu { position: fixed; inset: 0; background: rgba(23, 17, 29, .35); z-index: 10; }
+.casa-folha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 11; margin: 0 auto; max-width: 560px;
+  background: var(--fundo); border-top: 1.5px solid var(--linha-forte); border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 12px; box-shadow: 0 -10px 30px rgba(0, 0, 0, .18);
+}
+.casa-pega { width: 44px; height: 5px; border-radius: 3px; background: var(--linha-forte); justify-self: center; }

@@ -16,7 +16,7 @@ export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: strin
   const corpoId = `cartao-${item.id}`;
 
   return (
-    <article className={`cartao ${aberto ? 'aberto' : ''} ${feito ? 'feito' : ''}`}>
+    <article className={`cartao ${aberto ? 'aberto' : ''} ${feito ? 'feito' : ''}`} data-item={item.id}>
       <FaixaDeAzulejo nome={area?.azulejo} altura={18} />
       <button className="cartao-cabeca" aria-expanded={aberto} aria-controls={corpoId} onClick={() => setAberto(!aberto)}>
         <span className="cartao-numero rotulo">{String(numero).padStart(2, '0')}</span>
