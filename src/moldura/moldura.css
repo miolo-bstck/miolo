@@ -16,10 +16,9 @@
 .capa-faixa { border-radius: var(--canto-palavra); }
 .capa-data { color: var(--marca); margin: 0; text-align: center; }
 .capa-numero { opacity: .7; }
-.capa-moldura { position: relative; padding: 18px; border-radius: var(--canto-cartao); overflow: hidden; }
 .capa-painel {
-  position: relative; display: grid; gap: var(--e4); align-content: start; min-height: 440px;
-  padding: var(--e5) var(--e5) var(--e6); border-radius: var(--canto-pequeno);
+  position: relative; display: grid; gap: var(--e4); align-content: start; 
+  padding: var(--e5) var(--e5) var(--e6); border-radius: var(--canto-cartao);
   background: var(--escura); color: var(--coco); overflow: hidden;
 }
 /* à noite a capa segue o tema: painel na superfície, a clara faz o destaque */
@@ -33,12 +32,10 @@
 @keyframes mare { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.09em); } }
 @media (prefers-reduced-motion: reduce) { .mare { animation: none; } }
 [data-movimento="reduzido"] .mare { animation: none; }
-.capa-peca { justify-self: end; align-self: end; width: 44% !important; height: auto !important; aspect-ratio: 1; margin: auto calc(var(--e3) * -1) calc(var(--e4) * -1) 0; }
+.capa-peca { display: inline-block; width: auto !important; height: 0.9em !important; vertical-align: -0.08em; }
 .capa-resumo { margin: 0; font-style: italic; }
 
-/* seção por momento: tarja de azulejo com o título numa pílula de coco (018) */
-.momento-tarja { position: relative; height: 56px; border-radius: var(--canto-palavra); overflow: hidden; display: flex; align-items: center; padding: 0 var(--e3); }
-.momento-nome { position: relative; background: var(--coco); color: var(--tinta); border-radius: var(--canto-pilula); padding: var(--e1) var(--e4); font-size: 22px; }
+.momento-nome { color: var(--marca); }
 
 /* tempo */
 .tempo { display: grid; gap: var(--e2); }

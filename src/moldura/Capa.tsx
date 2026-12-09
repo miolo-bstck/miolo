@@ -1,11 +1,12 @@
 import type { Edicao } from '../edicao/tipos';
 import { dataPorExtenso } from '../edicao/hoje';
 import { AREAS } from '../edicao/areas';
-import { Assinatura, Azulejado, FaixaDeAzulejo, PecaDeCapa } from './Kit';
+import { Assinatura, FaixaDeAzulejo, PecaDeCapa } from './Kit';
 
 // A capa emoldurada (018, prancha 03) no molde empilhado (020), com peça do kit (023)
 // e um movimento só, na palavra em destaque (023, prancha 03: "maré").
-// Faixas de azulejo antes da data e depois do resumo fecham a moldura (curadoria de 9 dez).
+// Faixas de azulejo antes da data e depois do resumo fecham a moldura; o painel fica sem
+// azulejo em volta e a peça entra do tamanho da letra, depois da manchete (curadoria de 9 dez, 2h05).
 export function Capa({ edicao }: { edicao: Edicao }) {
   const { capa } = edicao;
   const chamada = edicao.itens.find((i) => i.id === capa.itemDaManchete);
@@ -19,18 +20,15 @@ export function Capa({ edicao }: { edicao: Edicao }) {
         {dataPorExtenso(edicao.data, false)}<span className="capa-numero"> · {edicao.numero > 0 ? `nº ${edicao.numero}` : 'amostra'}</span>
       </p>
 
-      <div className="capa-moldura">
-        <Azulejado nome={azulejo} modulo={22} />
-        <div className="capa-painel">
+      <div className="capa-painel">
           <div className="capa-painel-topo">
             <Assinatura altura={52} recheio="sol" />
             {area && <span className="rotulo capa-area">{area.nome}</span>}
           </div>
           <h1 className="display capa-manchete">
             <Manchete texto={capa.manchete} destaque={capa.destaque} />
+            {capa.peca && <>{' '}<PecaDeCapa nome={capa.peca} tamanho="auto" className="capa-peca" /></>}
           </h1>
-          {capa.peca && <PecaDeCapa nome={capa.peca} tamanho="auto" className="capa-peca" />}
-        </div>
       </div>
 
       {capa.chamada && <p className="capa-resumo">{capa.chamada}</p>}

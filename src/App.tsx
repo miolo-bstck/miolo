@@ -5,8 +5,7 @@ import { Capa } from './moldura/Capa';
 import { EscolhaTempo } from './moldura/EscolhaTempo';
 import { Cartao } from './moldura/Cartao';
 import { Navegacao, type Destino } from './moldura/Navegacao';
-import { Azulejado, Icone } from './moldura/Kit';
-import { AREAS } from './edicao/areas';
+import { Icone } from './moldura/Kit';
 
 type Tema = 'sistema' | 'dia' | 'noite';
 
@@ -57,10 +56,7 @@ export default function App() {
                 if (!doMomento.length) return null;
                 return (
                   <div key={m.chave} className="momento">
-                    <div className="momento-tarja">
-                      <Azulejado nome={AREAS[doMomento[0].area]?.azulejo ?? 'confete'} modulo={28} />
-                      <h2 className="titulo-2 momento-nome">{m.nome}</h2>
-                    </div>
+                    <h2 className="titulo-2 momento-nome">{m.nome}</h2>
                     {doMomento.map((item) => <Cartao key={item.id} item={item} data={edicao.data} numero={numeroDe.get(item.id) ?? 0} />)}
                   </div>
                 );
