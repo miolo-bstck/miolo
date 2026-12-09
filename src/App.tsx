@@ -95,7 +95,8 @@ function PrimeiraVez({ noite }: { noite: Noite }) {
           guardarEtapa('conta', { origem: 'folha' });
           await banco.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.origin } });
         }}
-        aoSemEstreia={() => abrirConta('fecho')} />
+        aoSemEstreia={() => abrirConta('fecho')}
+        noite={noite} />
     );
   }
 

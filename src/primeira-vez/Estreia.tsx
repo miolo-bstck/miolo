@@ -10,7 +10,7 @@ import { useEstadoDoItem } from '../moldura/estado';
 import { useConta } from '../conta/sessao';
 import { FolhaDeGuardar } from '../conta/FolhaDeGuardar';
 import { guardadoPendente, limparGuardadoPendente } from './fluxo';
-import { EstadoDeEspera } from '../revista/Revista';
+import { EstadoDeEspera, type Noite } from '../revista/Revista';
 
 // A estreia do 058c: capa nº 0, carta, a lista em momentos, as atividades em tela cheia e o fim.
 // A estreia é sempre Anil e Manga. Vá na ordem ou pule: o fim está sempre lá.
@@ -30,9 +30,10 @@ interface Props {
   aoCriarConta: (bilhete?: string) => void;           // folha: criar conta com e-mail
   aoEntrarCom: (provedor: 'google' | 'apple', bilhete?: string) => void;
   aoSemEstreia: () => void;
+  noite?: Noite;                                      // só para trocar dia e noite na estreia
 }
 
-export function Estreia({ aoFim, aoCriarConta, aoEntrarCom, aoSemEstreia }: Props) {
+export function Estreia({ aoFim, aoCriarConta, aoEntrarCom, aoSemEstreia, noite }: Props) {
   const [edicao, setEdicao] = useState<Edicao | null>(null);
   const [aberta, setAberta] = useState<ItemDaEdicao | null>(null);
   const [placa, setPlaca] = useState(false);
@@ -63,6 +64,7 @@ export function Estreia({ aoFim, aoCriarConta, aoEntrarCom, aoSemEstreia }: Prop
   return (
     <div className="pv app sem-menus">
       <main className="estreia" ref={raiz}>
+        {noite && <ChaveDoTema noite={noite} />}
         <header className="capa-e">
           <span className="capa-e-moldura" aria-hidden><Azulejado nome="confete" modulo={34} /></span>
           <div className="capa-e-dentro">
@@ -201,5 +203,22 @@ function Corpo({ item, data, aoVoltar }: { item: ItemDaEdicao; data: string; aoV
           voltar={<button className="ativ-voltar" onClick={aoVoltar} aria-label="voltar para a estreia">← voltar</button>} />
       </div>
     </article>
+  );
+}
+
+// A chave de dia e noite no topo da estreia: uma pílula com o nome do tema e a bolinha do lado.
+function ChaveDoTema({ noite }: { noite: Noite }) {
+  return (
+    <div className="tema-e">
+      <button type="button" role="switch" aria-checked={noite.ehNoite} aria-label="ver à noite"
+        className={`chave-tema ${noite.ehNoite ? 'eh-noite' : 'eh-dia'}`} onClick={noite.alternar}>
+        <span className="chave-nome">{noite.ehNoite ? 'noite' : 'dia'}</span>
+        <span className="chave-bola" aria-hidden>
+          {noite.ehNoite
+            ? <Icone nome="modo-noite" tamanho={16} />
+            : <svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="4.5" fill="currentColor" />{[0, 45, 90, 135, 180, 225, 270, 315].map((g) => <rect key={g} x="11" y="2" width="2" height="4" rx="1" fill="currentColor" transform={`rotate(${g} 12 12)`} />)}</svg>}
+        </span>
+      </button>
+    </div>
   );
 }

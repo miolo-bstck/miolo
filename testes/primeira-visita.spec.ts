@@ -74,6 +74,19 @@ test('o fim de cada atividade tem o botão de voltar para a estreia', async ({ p
   }
 });
 
+test('a estreia tem uma chave de dia e noite no topo', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await simularBanco(page, { aparelho: naEstreia });
+  await page.goto('/');
+  const chave = page.getByRole('switch', { name: 'ver à noite' });
+  await expect(chave).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'noite');
+  await chave.click();
+  await expect(chave).toHaveAttribute('aria-checked', 'false');
+  await expect(chave).toHaveText('dia');
+  await expect(page.locator('html')).not.toHaveAttribute('data-tema', 'noite');
+});
+
 test('a memória de cheiro só fica feita ao guardar', async ({ page }) => {
   await simularBanco(page, { aparelho: naEstreia });
   await page.goto('/');

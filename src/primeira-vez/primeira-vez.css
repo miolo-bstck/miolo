@@ -352,3 +352,15 @@ body.com-atividade { overflow: hidden; }
 .pdd-acoes:not(.com-voltar) { display: flex; justify-content: center; }
 .mdc-acoes:not(.com-voltar) { display: grid; }
 .pdd-acoes.com-voltar .pdd-guarda, .mdc-acoes.com-voltar .mdc-guardar { margin: 0; justify-self: auto; }
+
+/* A sombra do O à noite: a marca vira manga, então a sombra vira anil, como a das outras letras. */
+[data-tema="noite"] .palavra-e .osvg svg > circle:first-child { fill: var(--escura); }
+
+/* A chave de dia e noite, só na estreia, no topo, fora da capa. */
+.tema-e { display: flex; justify-content: flex-end; padding: 12px 14px 0; }
+.tema-e + .capa-e { margin-top: 10px; }
+.chave-tema { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 14px; border-radius: 999px; border: 1.5px solid transparent; background: var(--escura); color: var(--papel); font-family: var(--f-titulo); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.chave-tema.eh-dia { flex-direction: row-reverse; padding: 0 14px 0 4px; }
+.chave-tema .chave-bola { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--clara); color: var(--escura); line-height: 0; }
+[data-tema="noite"] .chave-tema { background: var(--tinta); border-color: var(--pv-fio); color: var(--clara); }
+.chave-tema:focus-visible { outline: 2px solid var(--clara); outline-offset: 2px; }
