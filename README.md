@@ -15,9 +15,11 @@ O plano e as decisões moram no **caderno 200 · como o miolo vira app**. Cada e
 | `src/moldura` | o que toda edição tem: capa, tempo, sumário, cartão, navegação |
 | `src/atividades` | uma pasta por atividade, cada uma cumprindo o contrato de `contrato.ts` |
 | `src/edicao` | o formato da edição publicada e como o app a baixa e guarda no aparelho |
-| `supabase/migrations` | o banco, em ordem: base com as duas metades, áreas e formatos, funções internas |
+| `supabase/migrations` | o banco, em ordem: base com as duas metades, áreas e formatos, funções internas, apagar conta, montar e publicar, estreia |
+| `supabase/edicoes` | conteúdo montado à mão (a estreia), rodado uma vez no SQL Editor |
+| `testes` | testes no navegador, com o banco simulado |
 | `scripts` | ferramentas da casa, como a importação do kit |
-| `.github/workflows` | o despertador e a cópia de segurança diários |
+| `.github/workflows` | o despertador e a cópia de segurança diários; a conferência de cada PR |
 | `public/fontes` | Caprasimo, Charis SIL, Kalam e Shrikhand (OFL), recortadas para o alfabeto latino |
 
 ## Para rodar no computador
@@ -28,6 +30,15 @@ npm run dev
 ```
 
 Sem `.env`, o app usa o projeto `miolo` (São Paulo) e, se o banco não tiver edição publicada, mostra a edição de amostra.
+
+## Testes
+
+```
+npm run conferir     # lint, compilar e testes no navegador
+npm run testar       # só os testes no navegador (precisa de npm run build antes)
+```
+
+Os testes ficam em `testes/` e rodam com Playwright, no tamanho de celular e de computador. O banco é simulado em `testes/banco-simulado.ts`: nenhum teste fala com o Supabase de verdade. No GitHub, rodam sozinhos em todo PR (`.github/workflows/conferir.yml`). Mudou uma tela ou um fluxo? Ajuste o teste junto.
 
 ## Como uma atividade nova entra
 

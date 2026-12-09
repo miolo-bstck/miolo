@@ -8,3 +8,7 @@ dev-dist
 *.sql.gz
 *.gpg
 .DS_Store
+
+# testes no navegador
+test-results/
+playwright-report/

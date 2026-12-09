@@ -1,0 +1,39 @@
+# miolo. · a rede de proteção. Roda em todo PR e em toda junção na main:
+# o app compila, passa no lint e abre de verdade num navegador, com o banco simulado.
+# Nenhum teste fala com o banco de verdade nem precisa de segredo.
+name: conferir
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Compilar
+        run: npm run build
+      - name: Navegador
+        run: npx playwright install --with-deps chromium
+      - name: Testes no navegador
+        run: npm run testar
+      - name: Guardar o relatório se algo falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-dos-testes
+          path: playwright-report
+          retention-days: 7
