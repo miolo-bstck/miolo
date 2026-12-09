@@ -1,0 +1,26 @@
+<!-- miolo. · e-mail "senha nova". Assunto: Sua senha nova no miolo
+     Colar em Supabase › Authentication › Emails › Reset password. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<body style="margin:0;padding:0;background:#FFFBF2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FFFBF2;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#F8EEDB;border-radius:20px;overflow:hidden;">
+<tr><td><img src="https://miolo.miolobstck.workers.dev/email/cabeca.png" width="600" alt="miolo." style="display:block;width:100%;height:auto;border:0;"></td></tr>
+<tr><td style="padding:32px 32px 8px;font-family:Georgia,'Times New Roman',serif;color:#2B1D33;">
+<h1 style="margin:0 0 16px;font-size:32px;line-height:1.1;font-weight:bold;color:#1F3FA8;">Senha nova, então.</h1>
+<p style="margin:0 0 24px;font-size:17px;line-height:1.55;">Alguém pediu uma senha nova para a conta deste e-mail. Se foi você, toque no botão e escolha a nova.</p>
+</td></tr>
+<tr><td style="padding:0 32px 24px;">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1F3FA8;color:#F8EEDB;font-family:Georgia,serif;font-size:17px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:999px;">escolher a senha nova</a>
+</td></tr>
+<tr><td style="padding:0 32px 32px;font-family:Georgia,serif;font-size:14.5px;line-height:1.45;color:#2B1D33;">
+<p style="margin:0 0 12px;">Se não foi você, ignore. A senha antiga continua valendo.</p>
+<p style="margin:0;opacity:.7;">Se o botão não abrir, copie este endereço no navegador:<br><span style="word-break:break-all;">{{ .ConfirmationURL }}</span></p>
+</td></tr>
+</table>
+<p style="margin:16px 0 0;font-family:Georgia,serif;font-size:13px;color:#2B1D33;opacity:.6;">miolo. · uma edição por dia</p>
+</td></tr>
+</table>
+</body>
+</html>
