@@ -14,6 +14,53 @@ export interface Cenario {
   // A conta passa a existir durante o teste: criar conta já volta com a sessão (e-mail confirmado
   // na hora) e a senha certa entra. O nome é o que o banco devolve depois de entrar.
   entra?: { nome: string | null };
+  // A conta é da casa: a tabela equipe devolve a linha, e o painel lê as tabelas de produção daqui.
+  casa?: Casa;
+}
+
+export interface Casa {
+  edicoes: { data: string; numero: number; par: string; situacao: string; publicada_em: string | null;
+    edicao_itens: { ordem: number; itens: { id: string; titulo: string; situacao: string; formato: string; formatos: { nome: string; minutos: number } } }[] }[];
+  livres: { id: string; formato: string; situacao: string; edicao_itens: unknown[] }[];
+  formatos: { slug: string; nome: string; producao: string; situacao: string }[];
+  chamadas: string[];                  // as funções que o painel chamou, com o argumento
+}
+
+const somar = (iso: string, n: number) => { const [a, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10); };
+const item = (id: string, titulo: string, formato: string, nome: string, minutos: number, situacao = 'revisado') =>
+  ({ id, titulo, situacao, formato, formatos: { nome, minutos } });
+
+// Uma semana de exemplo a partir de hoje: hoje no ar, amanhã com dois cartões por revisar,
+// depois de amanhã conferida, o resto sem edição. Estoque curto na Palavra do dia.
+export function casaDeExemplo(hoje: string): Casa {
+  const comuns = (p: string) => [
+    item(`${p}1`, 'xodó', 'palavra-do-dia', 'Palavra do dia', 3),
+    item(`${p}2`, 'praia', 'palavra-de-cinco-letras', 'Palavra de cinco letras', 4),
+    item(`${p}8`, 'Quem você queria encontrar por acaso hoje?', 'pergunta-de-levar', 'Pergunta de levar', 2),
+  ];
+  const linha = (data: string, numero: number, par: string, situacao: string, itens: ReturnType<typeof item>[]) =>
+    ({ data, numero, par, situacao, publicada_em: situacao === 'publicada' ? `${data}T07:00:00Z` : null, edicao_itens: itens.map((i, ordem) => ({ ordem, itens: i })) });
+  return {
+    edicoes: [
+      linha(hoje, 11, 'anil', 'publicada', comuns('a').map((i) => ({ ...i, situacao: 'publicado' }))),
+      linha(somar(hoje, 1), 12, 'mata', 'montada', [...comuns('b'),
+        item('b3', 'Coisas de feira', 'quatro-de-quatro', 'Quatro de quatro', 6, 'rascunho'),
+        item('b6', 'O troco a mais', 'experimento-mental', 'Experimento mental', 6, 'rascunho')]),
+      linha(somar(hoje, 2), 13, 'urucum', 'montada', comuns('c')),
+    ],
+    livres: [
+      { id: 'l1', formato: 'palavra-do-dia', situacao: 'revisado', edicao_itens: [] },
+      { id: 'l2', formato: 'palavra-do-dia', situacao: 'no_estoque', edicao_itens: [] },
+      ...Array.from({ length: 20 }, (_, k) => ({ id: `q${k}`, formato: 'quatro-de-quatro', situacao: 'no_estoque', edicao_itens: [] })),
+    ],
+    formatos: [
+      { slug: 'palavra-do-dia', nome: 'Palavra do dia', producao: 'banco_em_lote', situacao: 'aprovado' },
+      { slug: 'quatro-de-quatro', nome: 'Quatro de quatro', producao: 'banco_em_lote', situacao: 'aprovado' },
+      { slug: 'pergunta-de-levar', nome: 'Pergunta de levar', producao: 'autoral', situacao: 'aprovado' },
+      { slug: 'paradoxo-de-bolso', nome: 'Paradoxo de bolso', producao: 'banco_em_lote', situacao: 'aprovado' },
+    ],
+    chamadas: [],
+  };
 }
 
 // O que o app mandou para o banco, para os testes conferirem.
@@ -43,7 +90,7 @@ function sessaoDeMentira() {
 }
 
 export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado> {
-  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {}, feitosNoBanco = [], albumNoBanco = [], entra } = c;
+  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {}, feitosNoBanco = [], albumNoBanco = [], entra, casa } = c;
   let nomeAgora = conta ? conta.nome : entra ? entra.nome : null;
   const levado: Levado = { feitos: [], guardados: [] };
   const guardar: Record<string, string> = { ...aparelho };
@@ -60,6 +107,23 @@ export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado>
     if (semInternet) return route.abort('internetdisconnected');
     const url = new URL(route.request().url());
     const metodo = route.request().method();
+    if (url.pathname.endsWith('/rest/v1/equipe')) return responder(route, casa ? [{ pessoa: PESSOA }] : []);
+    if (casa && url.pathname.endsWith('/rest/v1/edicoes') && (url.searchParams.get('select') ?? '').includes('edicao_itens')) return route.fulfill({ json: casa.edicoes });
+    if (casa && url.pathname.endsWith('/rest/v1/itens')) return route.fulfill({ json: casa.livres });
+    if (casa && url.pathname.endsWith('/rest/v1/formatos')) return route.fulfill({ json: casa.formatos });
+    if (casa && url.pathname.endsWith('/rest/v1/rpc/marcar_revisado')) {
+      const { qual } = route.request().postDataJSON() as { qual: string };
+      casa.chamadas.push(`marcar_revisado:${qual}`);
+      for (const e of casa.edicoes) for (const ei of e.edicao_itens) if (ei.itens.id === qual) ei.itens.situacao = 'revisado';
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (casa && url.pathname.endsWith('/rest/v1/rpc/publicar_edicao')) {
+      const { dia } = route.request().postDataJSON() as { dia: string };
+      casa.chamadas.push(`publicar_edicao:${dia}`);
+      const e = casa.edicoes.find((x) => x.data === dia);
+      if (e) { e.situacao = 'publicada'; e.publicada_em = new Date().toISOString(); }
+      return route.fulfill({ status: 204, body: '' });
+    }
     if (url.pathname.endsWith('/rest/v1/edicoes')) {
       const querEstreia = url.searchParams.get('estreia') === 'eq.true';
       if (querEstreia) return responder(route, estreiaPublicada ? [{ conteudo: estreia }] : []);
