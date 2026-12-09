@@ -38,14 +38,15 @@ function ComRaiz({ palavra, raiz }: Prima) {
   return <>{palavra.slice(0, i)}<span className="pdd-raiz">{raiz}</span>{palavra.slice(i + raiz.length)}</>;
 }
 
-function Cartao({ item, conteudo, estado, guardarEstado, terminar, pessoa }: PropsDaAtividade<Conteudo, Estado>) {
-  const guardada = estado?.guardada ?? false;
+function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtividade<Conteudo, Estado>) {
+  // estado.guardada: como era guardado antes do álbum ir para o banco (9 dez).
+  const guardada = album.noAlbum || !!estado?.guardada;
 
   // Ler já basta para o cartão ficar feito (curadoria de 9 dez, 4h39): guardar é escolha, não tarefa.
   useEffect(() => { terminar({ resumo: conteudo.palavra }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function guardar() {
-    guardarEstado({ guardada: true });
+    album.guardar();
     if (!pessoa.comConta) pessoa.pedirConta();
   }
 

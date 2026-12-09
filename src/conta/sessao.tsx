@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Session } from '@supabase/supabase-js';
 import { banco } from '../dados/supabase';
 import { lerNome } from './dados';
+import { ligarSincronizacao } from './sincronizar';
 
 // A conta fica aberta no aparelho até a pessoa sair (026, A5).
 // Este contexto diz a qualquer tela se há alguém dentro, e abre a folha de "guardar no álbum" (A4).
@@ -32,6 +33,9 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
   // Enquanto o banco não responde, vale o nome guardado no aparelho (a manhã sem internet não espera).
   const nome = pessoa && lido?.pessoa === pessoa ? lido.nome : pessoa ? localStorage.getItem('miolo:nome') : null;
   const setNome = (n: string) => { if (pessoa) setLido({ pessoa, nome: n }); };
+
+  // Com alguém dentro, o que a pessoa faz vai e volta do banco.
+  useEffect(() => (pessoa ? ligarSincronizacao() : undefined), [pessoa]);
 
   useEffect(() => {
     let vivo = true;
