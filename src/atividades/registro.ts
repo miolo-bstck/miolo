@@ -6,4 +6,7 @@ type Carregador = () => Promise<{ default: ModuloDeAtividade<any, any> }>;
 
 export const ATIVIDADES: Record<string, Carregador> = {
   'pergunta-de-levar': () => import('./pergunta-de-levar'),
+  'quatro-de-quatro': () => import('./quatro-de-quatro'),
+  'palavra-do-dia': () => import('./palavra-do-dia'),
+  'como-funciona': () => import('./como-funciona'),
 };

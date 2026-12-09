@@ -1,12 +1,15 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { banco } from '../dados/supabase';
+import { lerNome } from './dados';
 
 // A conta fica aberta no aparelho até a pessoa sair (026, A5).
 // Este contexto diz a qualquer tela se há alguém dentro, e abre a folha de "guardar no álbum" (A4).
 
 interface Conta {
   sessao: Session | null;
+  nome: string;                   // como a pessoa quer ser chamada (A6); vazio sem conta
+  mudarNome: (n: string) => void;
   carregando: boolean;
   recuperandoSenha: boolean;      // voltou do e-mail de "esqueci a senha"
   fimDaRecuperacao: () => void;
@@ -22,6 +25,14 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true);
   const [recuperandoSenha, setRecuperandoSenha] = useState(false);
   const [folhaAberta, setFolhaAberta] = useState(false);
+  const [nome, setNome] = useState('');
+  const pessoa = sessao?.user.id;
+
+  useEffect(() => {
+    let vivo = true;
+    if (pessoa) lerNome().then((n) => { if (vivo) setNome(n); });
+    return () => { vivo = false; };
+  }, [pessoa]);
 
   useEffect(() => {
     banco.auth.getSession().then(({ data }) => { setSessao(data.session); setCarregando(false); });
@@ -34,7 +45,7 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
 
   return (
     <ContextoDaConta.Provider value={{
-      sessao, carregando, recuperandoSenha,
+      sessao, nome: sessao ? nome : '', mudarNome: setNome, carregando, recuperandoSenha,
       fimDaRecuperacao: () => setRecuperandoSenha(false),
       folhaAberta, pedirConta: () => setFolhaAberta(true), fecharFolha: () => setFolhaAberta(false),
     }}>

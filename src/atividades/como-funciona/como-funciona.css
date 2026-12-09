@@ -1,0 +1,12 @@
+/* Como funciona · caderno 026. Só tokens. */
+.cf { display: grid; gap: var(--e4); }
+.cf p { margin: 0; }
+.cf-blocos { margin: 0; display: grid; gap: var(--e3); }
+.cf-bloco { display: grid; gap: var(--e1); padding-bottom: var(--e3); border-bottom: 1px solid var(--linha); }
+.cf-bloco:last-child { border-bottom: 0; padding-bottom: 0; }
+.cf-bloco dt { display: flex; align-items: center; gap: var(--e3); }
+.cf-bloco dd { margin: 0 0 0 calc(32px + var(--e3)); }
+.cf-marca { width: 32px; height: 32px; display: grid; place-items: center; color: var(--marca); flex: none; }
+.cf-dia { font-family: var(--f-titulo); font-size: 15px; }
+.cf .botao { justify-self: start; }
+.cf-fecho { color: var(--marca); }

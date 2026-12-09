@@ -5,7 +5,7 @@
 export type Par = 'anil' | 'jabuticaba' | 'mata' | 'urucum' | 'igarape';
 export type Versao = 15 | 30 | 45 | 60;
 export const VERSOES: Versao[] = [15, 30, 45, 60];
-export type Momento = 'pra_comecar' | 'pra_jogar' | 'pra_pensar' | 'pra_levar';
+export type Momento = 'pra_comecar' | 'pra_jogar' | 'pra_pensar' | 'pra_levar' | 'pra_saber';
 export type TipoEdicao = 'comum' | 'sexta' | 'sabado' | 'domingo';
 
 export const MOMENTOS: { chave: Momento; nome: string }[] = [
@@ -13,6 +13,7 @@ export const MOMENTOS: { chave: Momento; nome: string }[] = [
   { chave: 'pra_jogar', nome: 'pra jogar' },
   { chave: 'pra_pensar', nome: 'pra pensar' },
   { chave: 'pra_levar', nome: 'pra levar' },
+  { chave: 'pra_saber', nome: 'pra saber' },   // só na estreia (026)
 ];
 
 export type SeloCerteza = 'tem_fonte' | 'hipotese' | 'disputada' | 'lenda';
@@ -49,6 +50,12 @@ export interface Capa {
   chamada?: string;       // o resumo da edição, logo abaixo da capa
   peca?: string;          // peça do kit, da área da manchete (caderno 023)
   itemDaManchete?: string;
+  // Só no molde palavra-gigante (a estreia do 026): a palavra em letras grandes e o verbete.
+  rotulo?: string;        // "edição de estreia"
+  palavra?: string;       // "miolo"
+  verbete?: { silabas: string; classe: string; definicao: string };
+  saudacao?: string;      // o texto depois de "Bom dia, <nome>."
+  fecho?: { titulo: string; texto: string };   // "fim da estreia."
 }
 
 export interface Edicao {

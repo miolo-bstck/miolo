@@ -1,0 +1,29 @@
+/* Palavra do dia · caderno 102. Só tokens. */
+.pdd { display: grid; gap: var(--e3); }
+.pdd p { margin: 0; }
+.pdd-palavra { font-family: var(--f-display); font-size: clamp(52px, 16vw, 88px); line-height: 1; color: var(--marca); }
+.pdd-letra { display: inline-block; animation: pdd-balanco .9s ease-in-out 1 both; }
+@keyframes pdd-balanco { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-0.08em) rotate(-4deg); } 70% { transform: translateY(0.02em) rotate(2deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pdd-letra { animation: none; } }
+[data-movimento="reduzido"] .pdd-letra { animation: none; }
+.pdd-ficha { opacity: .75; }
+.pdd-significado { font-size: 18px; }
+.pdd-rotulo { color: var(--marca); display: flex; align-items: center; gap: var(--e2); }
+.pdd-origem { display: grid; gap: var(--e1); }
+.pdd-selo { font-size: 10px; letter-spacing: .1em; padding: 2px 8px; border-radius: var(--canto-pilula); border: 1.5px solid var(--marca); }
+.pdd-selo.selo-tem_fonte { background: var(--marca); color: var(--sobre-marca); }
+.pdd-selo.selo-hipotese { border-style: dashed; }
+.pdd-selo.selo-disputada { background: linear-gradient(90deg, var(--marca) 50%, transparent 50%); }
+.pdd-selo.selo-lenda { border-style: dotted; }
+.pdd-trecho { margin: 0; padding-left: var(--e3); border-left: 3px solid var(--clara); display: grid; gap: var(--e1); }
+.pdd-frase { padding-left: var(--e3); border-left: 2px dashed var(--marca); display: grid; gap: var(--e1); }
+.pdd-primas ul { margin: var(--e1) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e1); }
+.pdd-raiz { background: var(--clara); color: var(--sobre-destaque); border-radius: 4px; padding: 0 2px; }
+.pdd-alem { background: var(--fundo); border-radius: var(--canto-palavra); padding: 10px 14px; display: grid; gap: var(--e1); }
+.pdd-alem .rotulo { color: var(--marca); }
+.pdd-fontes { opacity: .7; }
+.pdd-fontes a { color: inherit; }
+.pdd .botao { justify-self: start; }
+.pdd-guardada { color: var(--marca); }
+/* à noite, texto sobre a clara é breu (correção do 100) */
+[data-tema="noite"] .pdd-raiz, [data-tema="noite"] .pdd-selo.selo-tem_fonte { color: var(--breu); }

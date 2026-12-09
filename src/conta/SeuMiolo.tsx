@@ -7,14 +7,15 @@ import { useConta } from './sessao';
 
 // O destino "seu miolo": entrar (A5), o nome (A6) e a conta (042: baixar tudo, apagar a conta).
 export function SeuMiolo() {
-  const { sessao, carregando, recuperandoSenha } = useConta();
-  const [nome, setNome] = useState<string | null>(null);   // null: ainda lendo
+  const { sessao, carregando, recuperandoSenha, mudarNome } = useConta();
+  const [nome, setNomeAqui] = useState<string | null>(null);   // null: ainda lendo
+  const setNome = (n: string) => { setNomeAqui(n); mudarNome(n); };
   const [apagada, setApagada] = useState(false);
   const pessoa = sessao?.user.id;
 
   useEffect(() => {
     let vivo = true;
-    if (pessoa) lerNome().then((n) => { if (vivo) setNome(n); });
+    if (pessoa) lerNome().then((n) => { if (vivo) setNomeAqui(n); });
     return () => { vivo = false; };
   }, [pessoa]);
 

@@ -80,3 +80,29 @@
   font-size: 12.5px; color: var(--texto); opacity: .6;
 }
 .nav-item.ativo { opacity: 1; color: var(--marca); font-family: var(--f-titulo); }
+
+/* prova: a faixa que só a casa vê */
+.faixa-prova { display: grid; gap: var(--e3); justify-items: start; padding: var(--e4); border: 1.5px dashed var(--marca); border-radius: var(--canto-cartao); }
+.faixa-prova p { margin: 0; }
+.faixa-prova-botoes { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }
+
+/* capa da estreia (026, E1): palavra gigante, verbete e sumário */
+.capa-estreia { min-height: 0; gap: var(--e3); }
+.capa-estreia-rotulo { display: flex; justify-content: space-between; align-items: baseline; color: var(--clara); margin: 0; }
+.capa-estreia-numero { font-family: var(--f-titulo); font-size: 22px; letter-spacing: 0; text-transform: none; }
+.capa-estreia-palavra { font-family: var(--f-display); font-weight: 400; font-size: clamp(64px, 21vw, 150px); line-height: .95; white-space: nowrap; margin: var(--e4) 0 0; color: var(--coco); text-align: center; }
+.capa-estreia-verbete { margin: 0; text-align: center; font-size: 16px; }
+.capa-estreia-verbete b { color: var(--clara); }
+.capa-sumario { display: grid; gap: var(--e2); }
+.capa-sumario-titulo { color: var(--marca); margin: 0; }
+.capa-sumario ol { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--e2); }
+.capa-sumario li { display: grid; grid-template-columns: 28px 1fr auto; align-items: baseline; gap: var(--e3); padding-bottom: var(--e2); border-bottom: 1px solid var(--linha); }
+.capa-sumario-n { font-family: var(--f-titulo); color: var(--marca); font-size: 20px; }
+.capa-sumario-t { font-family: var(--f-titulo); font-size: 18px; }
+
+/* fecho da edição (026, rolagem 3) */
+.fecho-edicao { display: grid; gap: var(--e2); text-align: center; }
+.fecho-edicao p { margin: 0; }
+.fecho-edicao .titulo-2 { color: var(--marca); }
+.faixa-prova-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--e2); width: 100%; }
+.faixa-prova-lista li { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); }
