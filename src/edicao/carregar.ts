@@ -1,15 +1,17 @@
 import { banco } from '../dados/supabase';
 import { hojeEmBrasilia } from './hoje';
 import type { Edicao } from './tipos';
+import { amostra } from './amostra';
 
 // A edição é lançada dentro do app (caderno 200, decisão 2):
 // mora no banco, o app baixa uma vez e guarda no aparelho para a manhã sem internet.
 // v2: desde que a estreia saiu da série (9 dez), a edição guardada antes pode ser a estreia.
 const CHAVE = 'miolo:edicao:v2';
 
-export type Origem = 'banco' | 'aparelho' | 'prova' | 'estreia';
+export type Origem = 'banco' | 'aparelho' | 'prova' | 'estreia' | 'amostra';
 
-// Sem edição publicada e sem nada no aparelho, devolve null: a revista mostra a espera.
+// Sem edição publicada e sem nada no aparelho, abre a edição de amostra (curadoria de 9 dez):
+// os jogos que já existem no app, com a data de hoje, para recomeçarem a cada dia.
 export async function carregarEdicao(): Promise<{ edicao: Edicao | null; origem: Origem }> {
   const hoje = hojeEmBrasilia();
   const guardada = lerGuardada();
@@ -42,7 +44,7 @@ export async function carregarEdicao(): Promise<{ edicao: Edicao | null; origem:
   }
 
   if (guardada && !guardada.estreia) return { edicao: guardada, origem: 'aparelho' };
-  return { edicao: null, origem: 'banco' };
+  return { edicao: { ...amostra, data: hoje }, origem: 'amostra' };
 }
 
 function lerGuardada(): Edicao | null {

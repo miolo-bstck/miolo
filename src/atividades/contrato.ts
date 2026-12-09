@@ -13,6 +13,7 @@ export interface ParaRecapitular {
 
 export interface PropsDaAtividade<C, E> {
   item: ItemDaEdicao;
+  data: string;              // o dia da edição (AAAA-MM-DD): alguns jogos dizem o dia da semana
   conteudo: C;
   estado: E | undefined;     // onde a pessoa parou (fica no aparelho; com conta, também no banco)
   guardarEstado: (estado: E) => void;

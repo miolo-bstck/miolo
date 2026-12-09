@@ -99,6 +99,7 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
           <>
             {origem === 'prova' && <FaixaDaProva edicao={edicao} pendentes={pendentes} aoConferir={(id) => setPendentes((p) => p.filter((x) => x !== id))} />}
             {erroDaProva && <p className="corpo-pequeno faixa-prova" role="alert">{erroDaProva}</p>}
+            {origem === 'amostra' && <p className="corpo-pequeno faixa-prova">Edição de amostra, para conhecer os jogos. A edição de verdade aparece aqui quando sair.</p>}
             <Capa edicao={edicao} nome={nome || undefined} />
             {!ehEstreia && <EscolhaTempo tempo={tempo} aoEscolher={setTempo} />}
             <section className="sumario" aria-label="sumário">

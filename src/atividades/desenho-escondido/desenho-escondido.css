@@ -1,0 +1,49 @@
+/* Desenho escondido · caderno 107. Só tokens. */
+.de-legenda { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 14px var(--f-margem); color: var(--marca); }
+.de-legenda span { display: flex; align-items: center; gap: 5px; }
+.de-amostra { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 3px; font-style: normal; font-size: 12px; line-height: 1; }
+.de-amostra.p { background: var(--escura); }
+[data-tema="noite"] .de-amostra.p { background: var(--clara); }
+.de-amostra.x { border: 1.3px solid var(--marca); }
+
+.de-nono {
+  display: grid; grid-template-columns: calc(var(--mr) * var(--rw, 15px) + 4px) 1fr; grid-template-rows: auto auto;
+  touch-action: none; user-select: none; -webkit-user-select: none; margin: 0 auto; width: 100%; max-width: 460px;
+}
+.de-nono.grande { --rw: 11px; }
+.de-colunas { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; }
+.de-linhas { display: grid; grid-template-rows: repeat(var(--n), 1fr); }
+.de-pc { display: flex; flex-direction: column; align-items: center; font: 700 12px/1.15 var(--f-corpo); padding-bottom: 3px; transition: opacity .3s; }
+.de-pc:nth-child(even) { background: linear-gradient(transparent, var(--fundo)); }
+.de-pl { display: flex; justify-content: flex-end; align-items: center; gap: 4px; font: 700 12px var(--f-corpo); padding-right: 5px; transition: opacity .3s; }
+.de-pl:nth-child(even) { background: linear-gradient(90deg, transparent, var(--fundo)); }
+.de-nono.grande .de-pc { font-size: 10px; line-height: 1.1; }
+.de-nono.grande .de-pl { font-size: 10.5px; gap: 2.5px; padding-right: 3px; }
+.de-pc.feito, .de-pl.feito { opacity: .3; }
+
+.de-casas { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: 2px solid var(--texto); border-radius: 3px; overflow: hidden; background: var(--superficie); }
+.de-casa {
+  aspect-ratio: 1; border: 0; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
+  background: none; padding: 0; cursor: pointer; position: relative; transition: background .15s;
+}
+.de-casa.br5 { border-right: 1.5px solid color-mix(in srgb, var(--texto) 60%, transparent); }
+.de-casa.bb5 { border-bottom: 1.5px solid color-mix(in srgb, var(--texto) 60%, transparent); }
+.de-casa.p { background: var(--escura); }
+[data-tema="noite"] .de-casa.p { background: var(--clara); }
+.de-casa.x::after { content: '×'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--marca); font: 14px/1 var(--f-corpo); opacity: .8; }
+.de-casa:focus-visible { outline: 2px solid var(--marca); outline-offset: -2px; z-index: 1; }
+
+/* Pronto: o desenho acende na clara sobre a escura. À noite a escura é fundo, nunca texto. */
+.de-nono.pronto .de-casas { background: var(--escura); border-color: var(--escura); }
+.de-nono.pronto .de-casa { border-color: transparent; cursor: default; }
+.de-nono.pronto .de-casa.p { background: var(--clara); animation: de-acende .6s both; }
+.de-nono.pronto .de-pc, .de-nono.pronto .de-pl { opacity: .2; }
+@keyframes de-acende { from { opacity: .4; transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .de-nono.pronto .de-casa.p { animation: none; } }
+
+.de-revela { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+.de-revela > div:last-child { display: grid; gap: var(--e1); }
+.de-peca { width: 96px; height: 96px; border-radius: 16px; background: var(--clara); display: grid; place-items: center; padding: 10px; }
+/* A peça do kit é clara sobre escura; aqui ela vai escura sobre a clara, como na página aprovada. */
+.de-peca .peca { --clara: var(--escura); display: block; }
+[data-tema="noite"] .de-peca .peca { --clara: var(--breu); }

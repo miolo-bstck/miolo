@@ -1,0 +1,42 @@
+/* Sudoku da casa · caderno 104. Só tokens. */
+.sd-variante { font-family: var(--f-titulo); font-weight: 400; color: var(--marca); }
+.sd-moldura { display: flex; justify-content: center; }
+.sd-grade {
+  display: grid; grid-template-columns: repeat(9, 1fr); width: 100%; max-width: 342px; aspect-ratio: 1;
+  border: 2.5px solid var(--marca); border-radius: 8px; overflow: hidden; background: var(--superficie);
+}
+.sd-casa {
+  position: relative; border: 0; border-right: 1px solid var(--linha); border-bottom: 1px solid var(--linha);
+  background: none; padding: 0; cursor: pointer; color: var(--marca); font: 20px var(--f-titulo);
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+}
+.sd-casa.bR { border-right: 2.5px solid var(--marca); }
+.sd-casa.bB { border-bottom: 2.5px solid var(--marca); }
+.sd-casa.dado { color: var(--texto); font: 700 19px var(--f-corpo); }
+.sd-casa.viz { background: var(--fundo); }
+.sd-casa.sel { background: var(--clara); color: var(--escura); }
+[data-tema="noite"] .sd-casa.sel { color: var(--breu); }
+.sd-casa.igual .sd-valor { text-decoration: underline; text-decoration-thickness: 2.5px; text-underline-offset: 3px; text-decoration-color: var(--clara); }
+.sd-casa.dg::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--clara) 45%, transparent) 5px 6px);
+}
+.sd-casa.olha { box-shadow: inset 0 0 0 3px var(--marca); animation: sd-olha 1s ease 2; }
+@keyframes sd-olha { 50% { box-shadow: inset 0 0 0 5px var(--marca); } }
+.sd-casa.pal { background: var(--escura); color: var(--coco); }
+[data-tema="noite"] .sd-casa.pal { background: var(--clara); color: var(--breu); }
+.sd-valor { position: relative; z-index: 1; }
+.sd-notas { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; height: 100%; padding: 2px; }
+.sd-notas em { font: 600 8.5px/1 var(--f-corpo); font-style: normal; display: flex; align-items: center; justify-content: center; color: var(--texto); opacity: .8; }
+.sd-gaiola { position: absolute; inset: 2px; pointer-events: none; }
+.sd-gaiola.gt { border-top: 1.4px dashed var(--marca); }
+.sd-gaiola.gb { border-bottom: 1.4px dashed var(--marca); }
+.sd-gaiola.gl { border-left: 1.4px dashed var(--marca); }
+.sd-gaiola.gr { border-right: 1.4px dashed var(--marca); }
+.sd-soma { position: absolute; top: 2px; left: 3px; z-index: 2; font: 700 8.5px/1 var(--f-corpo); color: var(--marca); background: var(--superficie); padding: 0 1px; }
+
+.sd-teclado { display: grid; gap: var(--e2); }
+.sd-numeros { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; max-width: 460px; width: 100%; margin: 0 auto; }
+.sd-num { height: 50px; border: 0; border-radius: var(--canto-pequeno); background: var(--fundo); color: var(--texto); font: 20px var(--f-titulo); cursor: pointer; padding: 0; }
+.sd-num:active { background: var(--clara); }
+.sd .botao[aria-pressed="true"] { background: var(--marca); color: var(--sobre-marca); }
