@@ -7,7 +7,7 @@ import type { Edicao } from './tipos';
 // mora no banco, o app baixa uma vez e guarda no aparelho para a manhã sem internet.
 const CHAVE = 'miolo:edicao';
 
-export type Origem = 'banco' | 'aparelho' | 'amostra';
+export type Origem = 'banco' | 'aparelho' | 'amostra' | 'prova';
 
 export async function carregarEdicao(): Promise<{ edicao: Edicao; origem: Origem }> {
   const hoje = hojeEmBrasilia();
@@ -50,4 +50,20 @@ function lerGuardada(): Edicao | null {
   } catch {
     return null;
   }
+}
+
+// A prova (caderno 200, "prova e banca"): a casa abre ?prova=AAAA-MM-DD e vê a edição
+// como vai sair, antes de publicar. Nada disso vai para o aparelho de ninguém.
+export async function carregarProva(dia: string): Promise<{ edicao: Edicao | null; erro?: string }> {
+  await banco.auth.getSession();
+  const { data, error } = await banco.rpc('ver_prova', { dia });
+  if (error) return { edicao: null, erro: error.message.includes('casa') ? 'A prova é só para a casa. Entre com a conta da casa.' : 'Não deu para abrir a prova agora.' };
+  if (!data) return { edicao: null, erro: `Não há edição montada para ${dia}.` };
+  return { edicao: data as Edicao };
+}
+
+export async function publicarEdicao(dia: string): Promise<string | null> {
+  const { error } = await banco.rpc('publicar_edicao', { dia });
+  if (!error) { localStorage.removeItem(CHAVE); return null; }
+  return error.message;
 }

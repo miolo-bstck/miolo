@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { carregarEdicao, type Origem } from './edicao/carregar';
+import { carregarEdicao, carregarProva, type Origem } from './edicao/carregar';
+import { FaixaDaProva } from './edicao/Prova';
 import { MOMENTOS, type Edicao, type Versao } from './edicao/tipos';
 import { Capa } from './moldura/Capa';
 import { EscolhaTempo } from './moldura/EscolhaTempo';
@@ -23,7 +24,19 @@ export default function App() {
   const destino: Destino = recuperandoSenha ? 'seu-miolo' : destinoEscolhido;
   const [ehNoite, setEhNoite] = useState(false);
 
-  useEffect(() => { carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); }); }, []);
+  const [diaDaProva] = useState(() => new URLSearchParams(window.location.search).get('prova'));
+  const [erroDaProva, setErroDaProva] = useState<string | null>(null);
+  useEffect(() => {
+    if (diaDaProva) {
+      carregarProva(diaDaProva).then(({ edicao, erro }) => {
+        if (edicao) { setEdicao(edicao); setOrigem('prova'); return; }
+        setErroDaProva(erro ?? null);
+        carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); });
+      });
+      return;
+    }
+    carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); });
+  }, [diaDaProva]);
   useEffect(() => { localStorage.setItem('miolo:tempo', String(tempo)); }, [tempo]);
 
   // Noite: automática pelo sistema, ou escolhida (caderno 050). Troca data-tema.
@@ -54,6 +67,8 @@ export default function App() {
       <main className="pagina">
         {destino === 'hoje' && (
           <>
+            {origem === 'prova' && <FaixaDaProva dia={edicao.data} />}
+            {erroDaProva && <p className="corpo-pequeno faixa-prova" role="alert">{erroDaProva}</p>}
             <Capa edicao={edicao} />
             <EscolhaTempo tempo={tempo} aoEscolher={setTempo} />
             <section className="sumario" aria-label="sumário">

@@ -80,3 +80,8 @@
   font-size: 12.5px; color: var(--texto); opacity: .6;
 }
 .nav-item.ativo { opacity: 1; color: var(--marca); font-family: var(--f-titulo); }
+
+/* prova: a faixa que só a casa vê */
+.faixa-prova { display: grid; gap: var(--e3); justify-items: start; padding: var(--e4); border: 1.5px dashed var(--marca); border-radius: var(--canto-cartao); }
+.faixa-prova p { margin: 0; }
+.faixa-prova-botoes { display: flex; flex-wrap: wrap; gap: var(--e3); align-items: center; }
