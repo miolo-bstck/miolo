@@ -16,7 +16,8 @@ interface Conta {
   recuperandoSenha: boolean;      // voltou do e-mail de "esqueci a senha"
   fimDaRecuperacao: () => void;
   folhaAberta: boolean;
-  pedirConta: () => void;         // abre a folha A4
+  notaDaFolha: string;            // o que a pessoa escreveu e quer guardar (vai no bilhete da folha)
+  pedirConta: (nota?: string) => void;   // abre a folha "Guardar no seu álbum?"
   fecharFolha: () => void;
 }
 
@@ -27,6 +28,7 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true);
   const [recuperandoSenha, setRecuperandoSenha] = useState(false);
   const [folhaAberta, setFolhaAberta] = useState(false);
+  const [notaDaFolha, setNotaDaFolha] = useState('');
   const [lido, setLido] = useState<{ pessoa: string; nome: string } | null>(null);
   const pessoa = sessao?.user.id;
   // O nome lido vale só para a pessoa que está dentro agora.
@@ -56,7 +58,9 @@ export function ProvedorDaConta({ children }: { children: ReactNode }) {
     <ContextoDaConta.Provider value={{
       sessao, nome: sessao ? nome ?? '' : '', nomeLido: !!sessao && nome !== null, mudarNome: setNome, carregando, recuperandoSenha,
       fimDaRecuperacao: () => setRecuperandoSenha(false),
-      folhaAberta, pedirConta: () => setFolhaAberta(true), fecharFolha: () => setFolhaAberta(false),
+      folhaAberta, notaDaFolha,
+      pedirConta: (nota?: string) => { setNotaDaFolha(nota ?? ''); setFolhaAberta(true); },
+      fecharFolha: () => setFolhaAberta(false),
     }}>
       {children}
     </ContextoDaConta.Provider>

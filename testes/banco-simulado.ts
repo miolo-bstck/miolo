@@ -11,6 +11,9 @@ export interface Cenario {
   aparelho?: Record<string, string>;   // o que já estava guardado no aparelho
   feitosNoBanco?: object[];            // feitos de outro aparelho
   albumNoBanco?: object[];             // guardados de outro aparelho
+  // A conta passa a existir durante o teste: criar conta já volta com a sessão (e-mail confirmado
+  // na hora) e a senha certa entra. O nome é o que o banco devolve depois de entrar.
+  entra?: { nome: string | null };
 }
 
 // O que o app mandou para o banco, para os testes conferirem.
@@ -40,7 +43,8 @@ function sessaoDeMentira() {
 }
 
 export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado> {
-  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {}, feitosNoBanco = [], albumNoBanco = [] } = c;
+  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {}, feitosNoBanco = [], albumNoBanco = [], entra } = c;
+  let nomeAgora = conta ? conta.nome : entra ? entra.nome : null;
   const levado: Levado = { feitos: [], guardados: [] };
   const guardar: Record<string, string> = { ...aparelho };
   if (conta) guardar[`sb-${PROJETO}-auth-token`] = JSON.stringify(sessaoDeMentira());
@@ -62,7 +66,9 @@ export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado>
       return responder(route, edicaoDoDia ? [{ conteudo: edicaoDoDia }] : []);
     }
     if (url.pathname.endsWith('/rest/v1/perfis')) {
-      if (metodo === 'GET') return responder(route, conta ? [{ nome: conta.nome, estreia_feita_em: null }] : []);
+      if (metodo === 'GET') return responder(route, conta || entra ? [{ nome: nomeAgora, estreia_feita_em: null }] : []);
+      const corpo = route.request().postDataJSON() as { nome?: string } | null;
+      if (corpo && typeof corpo.nome === 'string') nomeAgora = corpo.nome;
       return route.fulfill({ status: 204, body: '' });
     }
     for (const [tabela, doBanco] of [['feitos', feitosNoBanco], ['guardados', albumNoBanco]] as const) {
@@ -72,6 +78,9 @@ export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado>
       levado[tabela].push(...(Array.isArray(corpo) ? corpo : [corpo]));
       return route.fulfill({ status: 201, body: '' });
     }
+    if (entra && url.pathname.endsWith('/auth/v1/signup')) return route.fulfill({ json: sessaoDeMentira() });
+    if (entra && url.pathname.endsWith('/auth/v1/token')) return route.fulfill({ json: sessaoDeMentira() });
+    if (url.pathname.endsWith('/auth/v1/user')) return route.fulfill({ json: sessaoDeMentira().user });
     if (url.pathname.endsWith('/auth/v1/signup')) {
       const { email } = route.request().postDataJSON() as { email: string };
       return route.fulfill({ json: { id: PESSOA, aud: 'authenticated', role: '', email, identities: [{ id: '1' }], created_at: '2026-12-09T00:00:00Z' } });

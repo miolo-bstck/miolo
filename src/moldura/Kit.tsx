@@ -72,3 +72,18 @@ export function Assinatura({ altura = 32, recheio }: { altura?: number; recheio?
       dangerouslySetInnerHTML={{ __html: comRecheio ?? simples }} />
   );
 }
+
+// Ornamentos do kit 040 usados na estreia do 058c (cantoneira, ondinha, capitular, vinheta, sol no O).
+const ornamentos = import.meta.glob('../kit/ornamentos/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+export const ornamento = (nome: string) => pegar(ornamentos, 'ornamentos', nome);
+export const Ornamento = ({ nome, className, rotulo }: { nome: string; className?: string; rotulo?: string }) => (
+  <span className={`ornamento ${className ?? ''}`} role={rotulo ? 'img' : undefined} aria-label={rotulo} aria-hidden={rotulo ? undefined : true}
+    dangerouslySetInnerHTML={{ __html: ornamento(nome) ?? '' }} />
+);
+
+const papelSol = import.meta.glob('../kit/assinatura/papel-sol.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+// A assinatura com recheio de sol sobre papel (placa da abertura, 058c).
+export const AssinaturaNaPlaca = ({ largura = 230 }: { largura?: number }) => (
+  <span className="assinatura com-recheio" role="img" aria-label="miolo." style={{ width: largura, display: 'inline-block' }}
+    dangerouslySetInnerHTML={{ __html: Object.values(papelSol)[0] ?? simples }} />
+);

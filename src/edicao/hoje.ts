@@ -18,3 +18,9 @@ export function diaDaSemana(iso: string): string {
   const [a, m, d] = iso.split('-').map(Number);
   return DIAS_CURTOS[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
 }
+
+// "quarta, 9 de dezembro": a linha da data na estreia e na edição de hoje (058c).
+export function dataCurta(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${diaDaSemana(iso)}, ${d} de ${MESES[m - 1]}`;
+}

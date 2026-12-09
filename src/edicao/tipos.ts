@@ -44,13 +44,14 @@ export interface ItemDaEdicao {
 }
 
 export interface Capa {
-  molde: 'empilhado' | 'palavra-gigante' | 'titulo-na-faixa' | 'em-arco';
+  molde: 'empilhado' | 'palavra-gigante' | 'titulo-na-faixa' | 'em-arco' | 'estreia';
   manchete: string;
   destaque?: string;      // a palavra da manchete que vai na clara e ganha o movimento
   chamada?: string;       // o resumo da edição, logo abaixo da capa
   peca?: string;          // peça do kit, da área da manchete (caderno 023)
   itemDaManchete?: string;
   // Só no molde palavra-gigante (a estreia do 026): a palavra em letras grandes e o verbete.
+  // Na estreia do 058c (molde estreia): rótulo, palavra, a carta (saudacao) e o fecho.
   rotulo?: string;        // "edição de estreia"
   palavra?: string;       // "miolo"
   verbete?: { silabas: string; classe: string; definicao: string };

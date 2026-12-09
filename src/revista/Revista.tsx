@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { carregarEdicao, carregarEstreia, carregarProva, type Origem } from '../edicao/carregar';
+import { carregarEdicao, carregarProva, type Origem } from '../edicao/carregar';
 import { hojeEmBrasilia } from '../edicao/hoje';
-import { estaFeito } from '../moldura/estado';
 import { FaixaDaProva } from '../edicao/Prova';
 import { MOMENTOS, type Edicao, type Versao } from '../edicao/tipos';
 import { Capa, FechoDaEdicao } from '../moldura/Capa';
@@ -13,17 +12,18 @@ import { SeuMiolo } from '../conta/SeuMiolo';
 import { FolhaDeGuardar } from '../conta/FolhaDeGuardar';
 import { useConta } from '../conta/sessao';
 
-// A revista: a edição do dia (ou a estreia, ou a prova da casa) com capa, tempo, sumário e cartões.
-// O fluxo de primeira vez, que decide quando ela aparece, mora em App.tsx.
+// A revista: a edição do dia (ou a prova da casa) com capa, tempo, sumário e cartões.
+// O fluxo de primeira vez, que decide quando ela aparece, mora em App.tsx; a estreia, em primeira-vez/Estreia.tsx.
+// Com conta, os menus sobem 400 ms depois de a tela abrir. Visitante (sem conta) não tem menus:
+// no lugar deles sobe a faixa "O que você fizer hoje fica só neste aparelho." (058c).
 
 type Tema = 'sistema' | 'dia' | 'noite';
 export interface Noite { ehNoite: boolean; alternar: () => void }
 
-type ModoRevista = 'dia' | 'estreia' | 'prova';
+type ModoRevista = 'dia' | 'prova';
 
-export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia, aoPedirConta }: {
-  modo: ModoRevista; diaDaProva?: string; noite: Noite;
-  aoFimDaEstreia?: () => void; aoSemEstreia?: () => void; aoPedirConta?: () => void;
+export function Revista({ modo, diaDaProva, noite, visita = false, aoCriarConta }: {
+  modo: ModoRevista; diaDaProva?: string; noite: Noite; visita?: boolean; aoCriarConta?: () => void;
 }) {
   const [edicao, setEdicao] = useState<Edicao | null | 'sem-edicao'>(null);
   const [origem, setOrigem] = useState<Origem>('banco');
@@ -53,26 +53,12 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
         if (r.edicao) { pronto(r.edicao, 'prova'); setPendentes(r.pendentes ?? []); return; }
         setErroDaProva(r.erro ?? null);
       }
-      if (modo === 'estreia') {
-        const estreia = await carregarEstreia();
-        if (estreia) { pronto(estreia, 'estreia'); return; }
-        aoSemEstreia?.();
-        return;
-      }
       const { edicao, origem } = await carregarEdicao();
       pronto(edicao, origem);
     })();
     return () => { vivo = false; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modo, diaDaProva, diaCarregado]);
-
-  // Os cartões avisam quando ficam feitos; a estreia só segue com todos feitos.
-  const [, setFeitos] = useState(0);
-  useEffect(() => {
-    const contar = () => setFeitos((n) => n + 1);
-    window.addEventListener('miolo:feito', contar);
-    return () => window.removeEventListener('miolo:feito', contar);
-  }, []);
 
   useEffect(() => { localStorage.setItem('miolo:tempo', String(tempo)); }, [tempo]);
 
@@ -81,7 +67,7 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
 
   if (!edicao) return <EstadoDeEspera />;
   if (edicao === 'sem-edicao') return (
-    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={modo !== 'estreia'}>
+    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} visita={visita ? aoCriarConta : undefined}>
       {destino === 'hoje' ? <SemEdicao /> : destino === 'seu-miolo' ? <SeuMiolo /> : <EmObra destino={destino} />}
     </Moldura>
   );
@@ -91,10 +77,8 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
   const ehEstreia = origem === 'estreia' || !!edicao.estreia || edicao.capa.molde === 'palavra-gigante';
   const itens = MOMENTOS.flatMap((m) => edicao.itens.filter((i) => (ehEstreia || i.desde <= tempo) && i.momento === m.chave));
   const numeroDe = new Map(itens.map((i, n) => [i.id, n + 1]));
-  const comMenus = modo !== 'estreia';
-
   return (
-    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={comMenus}>
+    <Moldura destino={destino} aoIr={setDestino} noite={noite} comMenus={!visita} visita={visita ? aoCriarConta : undefined}>
         {destino === 'hoje' && (
           <>
             {origem === 'prova' && <FaixaDaProva edicao={edicao} pendentes={pendentes} aoConferir={(id) => setPendentes((p) => p.filter((x) => x !== id))} />}
@@ -115,26 +99,12 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
               })}
             </section>
             <FechoDaEdicao edicao={edicao} />
-            {origem === 'estreia' && (
-              <div className="fim-da-estreia">
-                {(() => {
-                  const faltam = edicao.itens.filter((i) => !estaFeito(edicao.data, i.id));
-                  if (!faltam.length) return <button className="botao" onClick={aoFimDaEstreia}>abrir a edição de hoje</button>;
-                  return (
-                    <p className="margem">
-                      Para abrir a edição de hoje, falta {faltam.length === 1 ? 'o cartão' : 'os cartões'}{' '}
-                      {faltam.map((i) => i.titulo).join(', ').replace(/, ([^,]*)$/, ' e $1')}.
-                    </p>
-                  );
-                })()}
-              </div>
-            )}
           </>
         )}
         {destino === 'seu-miolo' && <SeuMiolo />}
         {destino !== 'hoje' && destino !== 'seu-miolo' && <EmObra destino={destino} />}
       <FolhaDeGuardar aoCriar={() => {
-        if (aoPedirConta) { aoPedirConta(); return; }
+        if (aoCriarConta) { aoCriarConta(); return; }
         setDestino('seu-miolo'); window.scrollTo(0, 0);
       }} />
     </Moldura>
@@ -142,11 +112,13 @@ export function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia,
 }
 
 // A casa em volta de qualquer tela da revista: a página, o rodapé com a noite e os menus.
-function Moldura({ destino, aoIr, noite, comMenus, children }: {
-  destino: Destino; aoIr: (d: Destino) => void; noite: Noite; comMenus: boolean; children: ReactNode;
+function Moldura({ destino, aoIr, noite, comMenus, visita, children }: {
+  destino: Destino; aoIr: (d: Destino) => void; noite: Noite; comMenus: boolean; visita?: () => void; children: ReactNode;
 }) {
+  const [sobe, setSobe] = useState(false);
+  useEffect(() => { const t = window.setTimeout(() => setSobe(true), 400); return () => window.clearTimeout(t); }, []);
   return (
-    <div className={`app ${comMenus ? '' : 'sem-menus'}`}>
+    <div className={`app ${comMenus ? '' : 'sem-menus'} ${visita ? 'com-visita' : ''}`}>
       <main className="pagina">
         {children}
         <footer className="rodape-pagina">
@@ -155,7 +127,13 @@ function Moldura({ destino, aoIr, noite, comMenus, children }: {
           </button>
         </footer>
       </main>
-      {comMenus && <Navegacao atual={destino} aoIr={(d) => { aoIr(d); window.scrollTo(0, 0); }} />}
+      {comMenus && <div className={`nav-sobe ${sobe ? 'sobe' : ''}`}><Navegacao atual={destino} aoIr={(d) => { aoIr(d); window.scrollTo(0, 0); }} /></div>}
+      {visita && (
+        <div className={`pv visita ${sobe ? 'sobe' : ''}`} role="region" aria-label="visitante">
+          <span>O que você fizer hoje fica só neste aparelho.</span>
+          <button onClick={visita}>criar conta</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,10 @@
+/* As políticas da casa · na moldura do 102 (058c). Só tokens. */
+.pol p { margin: 0; }
+.pol-sig { font-size: 18px; line-height: 1.5; }
+.pol-lista { list-style: none; margin: var(--e2) 0 0; padding: 0; }
+.pol-lista li { display: flex; gap: 14px; padding: var(--e3) 0; border-top: 1px solid var(--linha); }
+.pol-lista li:first-child { border-top: 0; }
+.pol-icone { flex: 0 0 34px; height: 34px; border-radius: var(--canto-pequeno); background: var(--fundo); display: grid; place-items: center; color: var(--texto); }
+.pol-lista b { font: 400 18px var(--f-titulo); color: var(--marca); }
+.pol-lista p { margin-top: 2px; font-size: 15px; line-height: 1.45; }
+.pol-fecho { font-family: var(--f-margem); font-size: 16px; color: var(--marca); margin-top: 14px; }

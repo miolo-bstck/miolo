@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { banco } from '../dados/supabase';
 import { Assinatura, Azulejado } from '../moldura/Kit';
 import { apagarConta, baixarTudo, lerNome, salvarNome } from './dados';
@@ -28,38 +28,38 @@ export function SeuMiolo() {
   return <Conta pessoa={pessoa} email={sessao.user.email} nome={nome} aoMudarNome={setNome} aoApagar={() => setApagada(true)} />;
 }
 
-// A6: o nome, com a prévia em azulejo de flor e a placa de papel no centro.
+// Como a gente te chama? (058c): o azulejo de flor diz "Bom dia, Nome." enquanto a pessoa digita.
 export function ComoTeChamar({ pessoa, aoTerminar, inicial = '' }: { pessoa: string; aoTerminar: (n: string) => void; inicial?: string }) {
   const [nome, setNome] = useState(inicial);
   const [erro, setErro] = useState(false);
-  const mostrado = nome.trim() || 'você';
+  const [tremendo, setTremendo] = useState(false);
+  const [pulo, setPulo] = useState(false);
+  const campo = useRef<HTMLInputElement>(null);
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
-    if (!nome.trim()) return;
+    if (!nome.trim()) { setTremendo(false); requestAnimationFrame(() => setTremendo(true)); campo.current?.focus(); return; }
     if (await salvarNome(pessoa, nome)) aoTerminar(nome.trim());
     else setErro(true);
   }
 
   return (
-    <section className="conta-tela" aria-labelledby="nome-titulo">
-      <p className="rotulo conta-rotulo">pra capa da sua edição</p>
-      <h1 id="nome-titulo" className="titulo-1">Como a gente te chama?</h1>
-      <form className="conta-form" onSubmit={enviar}>
-        <label className="so-leitor" htmlFor="conta-nome">nome ou apelido</label>
-        <input id="conta-nome" className="campo" autoComplete="given-name" maxLength={40} required
-          value={nome} onChange={(e) => setNome(e.target.value)} />
-        <p className="margem conta-nota">pode ser apelido. ninguém mais vê.</p>
-        <div className="conta-previa" aria-hidden>
-          <Azulejado nome="flor" modulo={34} />
-          <div className="conta-placa">
-            <p className="titulo-2">bom dia, {mostrado}.</p>
-            <p className="rotulo">edição nº 1 do seu miolo</p>
-          </div>
+    <section className="pv centro" aria-labelledby="nome-titulo">
+      <div className="previa-n" aria-hidden>
+        <Azulejado nome="flor" modulo={100} />
+        <div className={`pl ${pulo ? 'pulo' : ''}`} onAnimationEnd={() => setPulo(false)}>{nome.trim() ? `Bom dia, ${nome.trim()}.` : 'Bom dia.'}</div>
+      </div>
+      <h1 id="nome-titulo">Como a gente te chama?</h1>
+      <p>É assim que o miolo vai te dar bom dia.</p>
+      <form onSubmit={enviar} noValidate>
+        <div className={`campo-c ${tremendo ? 'tremendo' : ''}`} onAnimationEnd={() => setTremendo(false)}>
+          <label className="so-leitor" htmlFor="conta-nome">nome ou apelido</label>
+          <div className="caixa"><input ref={campo} id="conta-nome" autoComplete="given-name" maxLength={40} placeholder="seu nome ou apelido"
+            value={nome} onChange={(e) => { setNome(e.target.value); setPulo(true); }} /></div>
         </div>
-        <button className="botao" type="submit" disabled={!nome.trim()}>pronto</button>
+        <button className="pv-btn cheio" type="submit">é assim</button>
       </form>
-      {erro && <p className="corpo-pequeno conta-aviso erro" role="alert">Não deu para guardar o nome agora. Tente de novo em instantes.</p>}
+      {erro && <p className="aviso-c" role="alert">Não deu para guardar o nome agora. Tente de novo em instantes.</p>}
     </section>
   );
 }

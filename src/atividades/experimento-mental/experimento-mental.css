@@ -1,0 +1,84 @@
+/* Experimento mental · caderno 139 (aprovado em 8 dez). Também é a moldura do Quem foi que…? (058c).
+   Só tokens: --marca é a escura de dia e a clara à noite (a escura nunca é texto). */
+.exm { font-size: 16px; }
+.exm p { margin: 0; }
+.exm-caso { font: 400 27px/1.08 var(--f-display); color: var(--marca); margin: var(--e2) 0 0; }
+.exm-abertura { margin: 12px 0 4px; line-height: 1.55; }
+.exm-instr { font-size: 14px; margin: 10px 0 8px; color: var(--marca); }
+.exm-ilu { display: block; width: 100%; height: auto; border-radius: 12px; }
+.exm-ilu .ceu { fill: var(--fundo); }
+.exm-ilu .sol { fill: var(--clara); }
+.exm-ilu .mar { fill: none; stroke: var(--marca); stroke-width: 2.4; stroke-linecap: round; }
+.exm-ilu .contorno { stroke: var(--tinta); }
+.exm-ilu .pc { fill: var(--coco); filter: brightness(.88); }
+.exm-ilu .pc.nova { fill: var(--clara); filter: none; }
+.exm-ilu .veio { fill: none; stroke: var(--tinta); stroke-opacity: .33; stroke-width: 1.4; pointer-events: none; }
+.exm-mx-l { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.exm-cont { font: 16px/1.4 var(--f-margem); color: var(--marca); }
+.exm-b1, .exm-b2 { font: 16px var(--f-titulo); border-radius: 24px; padding: 10px 18px; cursor: pointer; min-height: var(--toque-min); }
+.exm-b1 { background: var(--marca); color: var(--sobre-marca); border: 0; }
+.exm-b2 { background: none; border: 1.5px solid var(--marca); color: var(--marca); }
+.exm-mx-l .exm-b2 { padding: 7px 14px; font-size: 14.5px; flex: none; }
+.exm-b2:disabled { opacity: .55; cursor: default; }
+.exm-perg { margin-top: 20px; border-top: 1.5px dashed color-mix(in srgb, var(--marca) 45%, transparent); padding-top: 14px; }
+.exm-pq { font: 400 22px/1.2 var(--f-titulo); }
+.exm-pq-s { font-size: 14px; color: var(--marca); margin: 6px 0 10px !important; }
+.exm-ops { display: flex; flex-direction: column; gap: 7px; }
+.exm-op {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+  font: 16px var(--f-titulo); background: var(--fundo); color: var(--texto); border: 0; border-radius: 12px; padding: 12px 14px;
+  cursor: pointer; overflow: hidden; min-height: var(--toque-min);
+}
+.exm-op .ol, .exm-op .ob { position: relative; z-index: 1; }
+.exm-op .ol small { font: 700 11px var(--f-corpo); letter-spacing: .1em; text-transform: uppercase; color: var(--marca); }
+.exm-op .ob { display: none; font: 15px var(--f-titulo); }
+.exm-op.dado { cursor: default; }
+.exm-op.dado .ob { display: block; }
+.exm-op.dado::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w, 0); background: color-mix(in srgb, var(--clara) 55%, transparent); }
+.exm-op:disabled { color: var(--texto); opacity: 1; }
+.exm-op.voce { box-shadow: inset 0 0 0 2px var(--marca); }
+.exm-op.certo { background: var(--clara); color: var(--tinta); }
+.exm-linha { margin-top: 12px; }
+.exm-bk, .exm-pk { font: 700 10.5px var(--f-corpo); letter-spacing: .14em; text-transform: uppercase; color: var(--marca); display: block; }
+.exm-pk { margin: 20px 0 8px; }
+.exm-li-r { display: flex; gap: 8px; margin-top: 6px; }
+.exm-li-r input {
+  flex: 1; min-width: 0; font: 17px var(--f-margem); color: var(--tinta); background: var(--papel); border: 0; border-radius: 10px;
+  padding: 8px 12px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--escura) 30%, transparent);
+}
+.exm-li-r input:focus { outline: none; box-shadow: inset 0 0 0 2px var(--marca); }
+.exm-li-r .exm-b2 { padding: 6px 14px; font-size: 14.5px; }
+.exm-li-g { font: 18px/1.4 var(--f-margem); margin: 6px 0 0 !important; color: var(--marca); }
+.exm-acoes { display: flex; justify-content: center; margin-top: 16px; }
+.exm-vinh { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; color: var(--marca); }
+.exm-vinh i { flex: 1; height: 1.5px; background: var(--marca); }
+.exm-rt { font: 23px/1.15 var(--f-titulo); margin: 0; }
+.exm-art { font: 15px var(--f-margem); color: var(--marca); margin: 2px 0 10px !important; }
+.exm-tx { font-size: 15.5px; line-height: 1.55; margin: 0 0 12px !important; }
+.exm-volta { background: var(--fundo); border-radius: 14px; padding: 4px 14px 14px; margin: 6px 0 4px; }
+.exm-volta .exm-pk { margin-top: 12px; }
+.exm-vp { font-size: 15.5px; line-height: 1.5; margin: 0 0 10px !important; }
+.exm-volta .exm-op { background: var(--superficie); }
+.exm-vd { font: 16px/1.45 var(--f-margem); margin: 10px 0 0 !important; }
+.exm-lados { display: flex; flex-direction: column; gap: 8px; }
+.exm-lado { border-radius: 12px; padding: 10px 14px 4px; background: var(--fundo); border-left: 5px solid var(--clara); }
+.exm-lado.l1 { border-left-color: var(--marca); }
+.exm-lado.l2 { border-left-style: dashed; }
+.exm-lado b { font: 400 16px var(--f-titulo); color: var(--marca); }
+.exm-lado p { font-size: 15px; line-height: 1.5; margin: 4px 0 8px !important; }
+.exm-alem { margin-top: 18px; background: var(--fundo); border-radius: 14px; padding: 10px 14px; }
+.exm-alem > span { font: 700 10.5px var(--f-corpo); letter-spacing: .14em; text-transform: uppercase; color: var(--marca); }
+.exm-alem p { margin: 4px 0 0 !important; font-size: 15px; line-height: 1.6; }
+.exm-alem a { color: inherit; }
+.exm-lic { font-size: 12.5px; opacity: .75; margin: 14px 0 0 !important; line-height: 1.45; }
+.exm-veredito { font: 17px var(--f-margem); color: var(--marca); margin: 12px 0 0 !important; }
+.exm-esq { width: 100%; height: auto; margin: 4px 0 10px; }
+.exm-esq text { font-family: var(--f-corpo); font-size: 10.5px; fill: var(--texto); }
+[data-tema="noite"] .exm-ilu .pc:not(.nova) { fill: var(--coco); filter: brightness(.85); }
+/* Quem foi que…? (058c): o suspeito certo fica na clara, o seu leva o contorno. Sem barra de porcentagem. */
+.exm-op.sem-barra::before { display: none; }
+.exm-op.certo:disabled { color: var(--tinta); }
+.qfq-esq .q { fill: var(--fundo); }
+.qfq-esq .ch { fill: var(--clara); }
+.qfq-esq .bo { fill: none; stroke: var(--marca); }
+.qfq-esq .fu { fill: var(--fundo); }
