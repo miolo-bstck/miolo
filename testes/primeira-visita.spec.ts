@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { estreiaTerminada, simularBanco } from './banco-simulado';
+import { estreia, estreiaTerminada, simularBanco } from './banco-simulado';
 
 // O fluxo de primeira vez (caderno 026; pedido da Julia em 9 dez):
 // abertura → estreia → conta → e-mail → nome → app com os menus.
@@ -96,11 +96,25 @@ test('com conta e nome, o app abre direto, com os menus', async ({ page }) => {
   await simularBanco(page, { conta: { nome: 'Ju' } });
   await page.goto('/');
   await expect(page.getByRole('navigation', { name: 'principal' })).toBeVisible();
-  await expect(page.getByText('Edição de amostra')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'A edição de hoje ainda está no forno.' })).toBeVisible();
 });
 
-test('sem internet, quem já tem conta abre o app mesmo assim', async ({ page }) => {
-  await simularBanco(page, { conta: { nome: 'Ju' }, semInternet: true, aparelho: { 'miolo:nome': 'Ju' } });
+test('sem internet, quem já tem conta abre a edição guardada no aparelho', async ({ page }) => {
+  const guardada = { ...estreia, estreia: false, numero: 1 };
+  await simularBanco(page, { conta: { nome: 'Ju' }, semInternet: true, aparelho: { 'miolo:nome': 'Ju', 'miolo:edicao:v2': JSON.stringify(guardada) } });
   await page.goto('/');
   await expect(page.locator('.capa')).toBeVisible({ timeout: 10_000 });
+});
+
+test('o app aberto de um dia para o outro busca a edição nova ao voltar', async ({ page }) => {
+  let pedidos = 0;
+  page.on('request', (r) => { if (r.url().includes('/rest/v1/edicoes') && r.url().includes('estreia=eq.false')) pedidos++; });
+  await page.clock.install({ time: new Date('2026-12-09T10:00:00-03:00') });
+  await simularBanco(page, { conta: { nome: 'Ju' } });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'A edição de hoje ainda está no forno.' })).toBeVisible();
+  const antes = pedidos;
+  await page.clock.setSystemTime(new Date('2026-12-10T07:05:00-03:00'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => pedidos).toBeGreaterThan(antes);
 });
