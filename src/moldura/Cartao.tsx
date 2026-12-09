@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ItemDaEdicao } from '../edicao/tipos';
 import { AREAS } from '../edicao/areas';
 import { ATIVIDADES } from '../atividades/registro';
-import type { ModuloDeAtividade } from '../atividades/contrato';
+import type { ModuloDeAtividade, PropsDaAtividade } from '../atividades/contrato';
 import { FaixaDeAzulejo, Icone, Selo } from './Kit';
 import { FatiaDeTempo } from './EscolhaTempo';
 import { useEstadoDoItem } from './estado';
@@ -12,7 +12,7 @@ import { useConta } from '../conta/sessao';
 export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: string; numero: number }) {
   const [aberto, setAberto] = useState(false);
   const area = AREAS[item.area];
-  const { estado, guardar, feito, marcarFeito } = useEstadoDoItem(data, item.id);
+  const { estado, guardar, feito, marcarFeito, noAlbum, guardarNoAlbum } = useEstadoDoItem(data, item.id);
   const corpoId = `cartao-${item.id}`;
 
   return (
@@ -31,15 +31,19 @@ export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: strin
       </button>
       {aberto && (
         <div id={corpoId} className="cartao-corpo">
-          <CorpoDaAtividade item={item} estado={estado} guardar={guardar} terminar={marcarFeito} />
+          <CorpoDaAtividade item={item} estado={estado} guardar={guardar} terminar={marcarFeito}
+            album={{ guardar: guardarNoAlbum, noAlbum }} />
         </div>
       )}
     </article>
   );
 }
 
-function CorpoDaAtividade({ item, estado, guardar, terminar }: {
-  item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: () => void;
+type Album = PropsDaAtividade<unknown, unknown>['album'];
+type Terminar = PropsDaAtividade<unknown, unknown>['terminar'];
+
+function CorpoDaAtividade({ item, estado, guardar, terminar, album }: {
+  item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
 }) {
   const carregar = ATIVIDADES[item.formato];
   const [modulo, setModulo] = useState<ModuloDeAtividade<any, any> | null>(null);
@@ -51,16 +55,16 @@ function CorpoDaAtividade({ item, estado, guardar, terminar }: {
 
   if (!carregar) return <p className="margem">Esta atividade ainda está sendo montada no app. A tela dela já foi aprovada no caderno; logo ela chega aqui.</p>;
   if (!modulo) return <p className="corpo-pequeno">Abrindo…</p>;
-  return <Montada modulo={modulo} item={item} estado={estado} guardar={guardar} terminar={terminar} />;
+  return <Montada modulo={modulo} item={item} estado={estado} guardar={guardar} terminar={terminar} album={album} />;
 }
 
-function Montada({ modulo, item, estado, guardar, terminar }: {
-  modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: () => void;
+function Montada({ modulo, item, estado, guardar, terminar, album }: {
+  modulo: ModuloDeAtividade<any, any>; item: ItemDaEdicao; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
 }) {
   const { sessao, pedirConta } = useConta();
   const conteudo = modulo.conferir(item.conteudo);
   if (!conteudo) return <p className="margem">Este cartão veio incompleto hoje. A gente já está olhando.</p>;
   const C = modulo.Cartao;
   return <C item={item} conteudo={conteudo} estado={estado} guardarEstado={guardar} terminar={terminar}
-    pessoa={{ comConta: !!sessao, pedirConta }} />;
+    pessoa={{ comConta: !!sessao, pedirConta }} album={album} />;
 }

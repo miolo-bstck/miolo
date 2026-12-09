@@ -9,7 +9,12 @@ export interface Cenario {
   semInternet?: boolean;               // o banco não responde
   conta?: { nome: string | null };     // alguém já está dentro, com este nome (null: ainda não escolheu)
   aparelho?: Record<string, string>;   // o que já estava guardado no aparelho
+  feitosNoBanco?: object[];            // feitos de outro aparelho
+  albumNoBanco?: object[];             // guardados de outro aparelho
 }
+
+// O que o app mandou para o banco, para os testes conferirem.
+export interface Levado { feitos: Record<string, unknown>[]; guardados: Record<string, unknown>[] }
 
 export { estreia };
 
@@ -34,8 +39,9 @@ function sessaoDeMentira() {
   };
 }
 
-export async function simularBanco(page: Page, c: Cenario = {}) {
-  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {} } = c;
+export async function simularBanco(page: Page, c: Cenario = {}): Promise<Levado> {
+  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {}, feitosNoBanco = [], albumNoBanco = [] } = c;
+  const levado: Levado = { feitos: [], guardados: [] };
   const guardar: Record<string, string> = { ...aparelho };
   if (conta) guardar[`sb-${PROJETO}-auth-token`] = JSON.stringify(sessaoDeMentira());
   if (Object.keys(guardar).length) {
@@ -59,6 +65,13 @@ export async function simularBanco(page: Page, c: Cenario = {}) {
       if (metodo === 'GET') return responder(route, conta ? [{ nome: conta.nome, estreia_feita_em: null }] : []);
       return route.fulfill({ status: 204, body: '' });
     }
+    for (const [tabela, doBanco] of [['feitos', feitosNoBanco], ['guardados', albumNoBanco]] as const) {
+      if (!url.pathname.endsWith(`/rest/v1/${tabela}`)) continue;
+      if (metodo === 'GET') return route.fulfill({ json: doBanco });
+      const corpo = route.request().postDataJSON();
+      levado[tabela].push(...(Array.isArray(corpo) ? corpo : [corpo]));
+      return route.fulfill({ status: 201, body: '' });
+    }
     if (url.pathname.endsWith('/auth/v1/signup')) {
       const { email } = route.request().postDataJSON() as { email: string };
       return route.fulfill({ json: { id: PESSOA, aud: 'authenticated', role: '', email, identities: [{ id: '1' }], created_at: '2026-12-09T00:00:00Z' } });
@@ -67,6 +80,7 @@ export async function simularBanco(page: Page, c: Cenario = {}) {
     if (url.pathname.startsWith('/auth/v1/')) return route.fulfill({ json: {} });
     return responder(route, []);
   });
+  return levado;
 }
 
 // Marca todos os cartões da estreia como feitos, como se a pessoa tivesse terminado.
