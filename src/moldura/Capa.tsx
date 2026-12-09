@@ -18,7 +18,7 @@ export function Capa({ edicao, nome }: { edicao: Edicao; nome?: string }) {
     <header className="capa">
       <FaixaDeAzulejo nome={azulejo} altura={24} className="capa-faixa" />
       <p className="rotulo capa-data">
-        {dataPorExtenso(edicao.data, false)}<span className="capa-numero"> · {edicao.numero && edicao.numero > 0 ? `nº ${edicao.numero}` : 'amostra'}</span>
+        {dataPorExtenso(edicao.data, false)}{edicao.numero ? <span className="capa-numero"> · nº {edicao.numero}</span> : null}
       </p>
 
       <div className="capa-painel">

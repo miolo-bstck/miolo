@@ -13,8 +13,11 @@ O plano e as decisões moram no **caderno 200 · como o miolo vira app**. Cada e
 | `src/estilo` | os tokens do caderno 050 (cor, letra, espaço, movimento) e a base de toda tela |
 | `src/kit` | peças do kit 040 já com as cores trocadas por variáveis; acompanham o par do dia e a noite |
 | `src/moldura` | o que toda edição tem: capa, tempo, sumário, cartão, navegação |
+| `src/revista` | a revista em si: a edição do dia, a estreia ou a prova da casa |
+| `src/primeira-vez` | abertura, cortina de azulejos e o fluxo até a conta (o fluxo mora em `App.tsx`) |
 | `src/atividades` | uma pasta por atividade, cada uma cumprindo o contrato de `contrato.ts` |
 | `src/edicao` | o formato da edição publicada e como o app a baixa e guarda no aparelho |
+| `src/conta` | conta, nome e a sincronização do que a pessoa faz (`sincronizar.ts`) |
 | `supabase/migrations` | o banco, em ordem: base com as duas metades, áreas e formatos, funções internas, apagar conta, montar e publicar, estreia |
 | `supabase/edicoes` | conteúdo montado à mão (a estreia), rodado uma vez no SQL Editor |
 | `testes` | testes no navegador, com o banco simulado |
@@ -29,7 +32,7 @@ npm install
 npm run dev
 ```
 
-Sem `.env`, o app usa o projeto `miolo` (São Paulo) e, se o banco não tiver edição publicada, mostra a edição de amostra.
+Sem `.env`, o app usa o projeto `miolo` (São Paulo). Sem edição publicada, a revista mostra a espera ("a edição de hoje ainda está no forno").
 
 ## Testes
 

@@ -64,7 +64,8 @@
 .cartao-corpo { padding: 0 var(--e4) var(--e5); animation: abrir var(--t-abrir) ease-out; }
 @keyframes abrir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-.aviso-amostra { opacity: .75; }
+.sem-edicao { display: grid; gap: var(--e4); justify-items: start; padding-top: var(--e6); }
+.sem-edicao p, .sem-edicao h1 { margin: 0; }
 .rodape-pagina { display: flex; justify-content: center; }
 .rodape-pagina .botao { display: inline-flex; align-items: center; gap: var(--e2); }
 .em-obra { display: grid; gap: var(--e4); }

@@ -1,5 +1,4 @@
 import { banco } from '../dados/supabase';
-import { amostra } from './amostra';
 import { hojeEmBrasilia } from './hoje';
 import type { Edicao } from './tipos';
 
@@ -8,9 +7,10 @@ import type { Edicao } from './tipos';
 // v2: desde que a estreia saiu da série (9 dez), a edição guardada antes pode ser a estreia.
 const CHAVE = 'miolo:edicao:v2';
 
-export type Origem = 'banco' | 'aparelho' | 'amostra' | 'prova' | 'estreia';
+export type Origem = 'banco' | 'aparelho' | 'prova' | 'estreia';
 
-export async function carregarEdicao(): Promise<{ edicao: Edicao; origem: Origem }> {
+// Sem edição publicada e sem nada no aparelho, devolve null: a revista mostra a espera.
+export async function carregarEdicao(): Promise<{ edicao: Edicao | null; origem: Origem }> {
   const hoje = hojeEmBrasilia();
   const guardada = lerGuardada();
   if (guardada?.data === hoje && !guardada.estreia) return { edicao: guardada, origem: 'aparelho' };
@@ -41,8 +41,8 @@ export async function carregarEdicao(): Promise<{ edicao: Edicao; origem: Origem
     clearTimeout(prazo);
   }
 
-  if (guardada) return { edicao: guardada, origem: 'aparelho' };
-  return { edicao: { ...amostra, data: hoje }, origem: 'amostra' };
+  if (guardada && !guardada.estreia) return { edicao: guardada, origem: 'aparelho' };
+  return { edicao: null, origem: 'banco' };
 }
 
 function lerGuardada(): Edicao | null {
