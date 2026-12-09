@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { ItemDaEdicao } from '../edicao/tipos';
 
 // O combinado entre a moldura e cada atividade (caderno 200, "As telas").
@@ -25,6 +25,10 @@ export interface PropsDaAtividade<C, E> {
   // A moldura guarda no aparelho e, com conta, no banco (tabela guardados). A nota é opcional
   // (a resposta da Pergunta de levar, por exemplo). noAlbum diz se já foi guardado.
   album: { guardar: (nota?: string) => void; noAlbum: boolean };
+  // O botão de voltar que a moldura manda quando a atividade abre em tela cheia (a estreia).
+  // O módulo que tem uma fileira de ações no fim (guardar, por exemplo) o põe à esquerda dela
+  // e declara poeVoltar; nos outros, a moldura põe o botão sozinho no fim.
+  voltar?: ReactNode;
 }
 
 export interface ModuloDeAtividade<C = unknown, E = unknown> {
@@ -34,4 +38,5 @@ export interface ModuloDeAtividade<C = unknown, E = unknown> {
   // aí a moldura mostra um aviso gentil no lugar do cartão, sem quebrar a edição.
   conferir: (conteudo: unknown) => C | null;
   Cartao: ComponentType<PropsDaAtividade<C, E>>;
+  poeVoltar?: boolean;
 }

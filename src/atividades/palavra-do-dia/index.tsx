@@ -40,7 +40,7 @@ function ComRaiz({ palavra, raiz }: Prima) {
   return <>{palavra.slice(0, i)}<span className="pdd-raiz">{raiz}</span>{palavra.slice(i + raiz.length)}</>;
 }
 
-function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtividade<Conteudo, Estado>) {
+function Cartao({ item, conteudo, estado, terminar, pessoa, album, voltar }: PropsDaAtividade<Conteudo, Estado>) {
   // estado.guardada: como era guardado antes do álbum ir para o banco (9 dez).
   const guardada = album.noAlbum || !!estado?.guardada;
 
@@ -113,10 +113,15 @@ function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtiv
           <button className="botao discreto" onClick={() => pessoa.pedirConta()}>criar a conta</button>
         </p>
       )}
-      {!guardada && <button className="pdd-guarda" onClick={guardar}><Icone nome="salvar" tamanho={18} />guardar no álbum</button>}
+      {(!guardada || voltar) && (
+        <div className={`pdd-acoes ${voltar ? 'com-voltar' : ''}`}>
+          {voltar}
+          {!guardada && <button className="pdd-guarda" onClick={guardar}><Icone nome="salvar" tamanho={18} />guardar no álbum</button>}
+        </div>
+      )}
     </div>
   );
 }
 
-const modulo: ModuloDeAtividade<Conteudo, Estado> = { formato: 'palavra-do-dia', versaoMolde: 1, conferir, Cartao };
+const modulo: ModuloDeAtividade<Conteudo, Estado> = { formato: 'palavra-do-dia', versaoMolde: 1, conferir, Cartao, poeVoltar: true };
 export default modulo;

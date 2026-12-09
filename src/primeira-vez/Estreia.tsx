@@ -169,12 +169,12 @@ function AtividadeAberta({ item, data, aoFechar }: { item: ItemDaEdicao | null; 
         <button ref={voltar} onClick={aoFechar} tabIndex={item ? 0 : -1}>← estreia</button>
         <small>{mostrado?.titulo}</small>
       </div>
-      {mostrado && <Corpo key={mostrado.id} item={mostrado} data={data} />}
+      {mostrado && <Corpo key={mostrado.id} item={mostrado} data={data} aoVoltar={aoFechar} />}
     </div>
   );
 }
 
-function Corpo({ item, data }: { item: ItemDaEdicao; data: string }) {
+function Corpo({ item, data, aoVoltar }: { item: ItemDaEdicao; data: string; aoVoltar: () => void }) {
   const area = AREAS[item.area];
   const { estado, guardar, marcarFeito, noAlbum, guardarNoAlbum } = useEstadoDoItem(data, item.id);
   const [xodo, setXodo] = useState(false);
@@ -197,7 +197,8 @@ function Corpo({ item, data }: { item: ItemDaEdicao; data: string }) {
       </header>
       <div className="ativ-miolo">
         <CorpoDaAtividade item={item} data={data} estado={estado} guardar={guardar} terminar={marcarFeito}
-          album={{ guardar: guardarNoAlbumEFeito, noAlbum }} />
+          album={{ guardar: guardarNoAlbumEFeito, noAlbum }}
+          voltar={<button className="ativ-voltar" onClick={aoVoltar} aria-label="voltar para a estreia">← voltar</button>} />
       </div>
     </article>
   );

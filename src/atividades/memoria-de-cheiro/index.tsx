@@ -24,7 +24,7 @@ function conferir(c: unknown): Conteudo | null {
 
 const contarPalavras = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
-function Cartao({ item, conteudo, estado, guardarEstado, pessoa, album }: PropsDaAtividade<Conteudo, Estado>) {
+function Cartao({ item, conteudo, estado, guardarEstado, pessoa, album, voltar }: PropsDaAtividade<Conteudo, Estado>) {
   const [resposta, setResposta] = useState(estado?.resposta ?? '');
   const [aviso, setAviso] = useState('');
   const [tremendo, setTremendo] = useState(false);
@@ -57,13 +57,16 @@ function Cartao({ item, conteudo, estado, guardarEstado, pessoa, album }: PropsD
         <p className="margem mdc-msg" aria-live="polite">
           {guardada ? (pessoa.comConta ? 'Guardada no seu álbum.' : 'Guardada só neste aparelho.') : aviso}
         </p>
-        <button className="botao mdc-guardar" onClick={guardar} disabled={guardada}>
-          {guardada ? (pessoa.comConta ? 'no álbum' : 'neste aparelho') : 'guardar no álbum'}
-        </button>
+        <div className={`mdc-acoes ${voltar ? 'com-voltar' : ''}`}>
+          {voltar}
+          <button className="botao mdc-guardar" onClick={guardar} disabled={guardada}>
+            {guardada ? (pessoa.comConta ? 'no álbum' : 'neste aparelho') : 'guardar no álbum'}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-const modulo: ModuloDeAtividade<Conteudo, Estado> = { formato: 'memoria-de-cheiro', versaoMolde: 1, conferir, Cartao };
+const modulo: ModuloDeAtividade<Conteudo, Estado> = { formato: 'memoria-de-cheiro', versaoMolde: 1, conferir, Cartao, poeVoltar: true };
 export default modulo;

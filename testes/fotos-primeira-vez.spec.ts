@@ -28,7 +28,9 @@ for (const tema of ['dia', 'noite'] as const) {
     await page.getByRole('button', { name: 'começar pela estreia' }).click();
     await page.waitForTimeout(500);
     if (tema === 'dia') await foto('02b_cortina');
-    await page.waitForTimeout(2400);
+    await page.waitForTimeout(500);
+    if (tema === 'dia') await foto('02b_cortina_coberta');
+    await page.waitForTimeout(1900);
     await foto('02_estreia_capa');
     await foto('02c_estreia_inteira', true);
   });
@@ -45,6 +47,10 @@ for (const tema of ['dia', 'noite'] as const) {
       await page.waitForTimeout(250);
       await foto(`${String(n).padStart(2, '0')}_${nome}`);
       const corpo = page.locator('.ativ-corpo');
+      if (nome === 'palavra' || nome === 'politicas') {
+        await corpo.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+        await foto(`${String(n).padStart(2, '0')}c_${nome}_fim`);
+      }
       if (nome === 'experimento') {
         for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'trocar uma peça' }).click();
         await page.getByRole('button', { name: 'depende' }).click();

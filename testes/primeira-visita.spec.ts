@@ -64,6 +64,16 @@ test('cada cartão abre em tela cheia e volta para a estreia, já feito', async 
   await expect(page.locator('.linha-e').filter({ hasText: 'Palavra do dia' })).toHaveClass(/feito/);
 });
 
+test('o fim de cada atividade tem o botão de voltar para a estreia', async ({ page }) => {
+  await simularBanco(page, { aparelho: naEstreia });
+  await page.goto('/');
+  for (const titulo of ['As políticas da casa', 'Memória de cheiro']) {
+    await page.locator('.linha-e').filter({ hasText: titulo }).click();
+    await page.getByRole('button', { name: 'voltar para a estreia' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  }
+});
+
 test('a memória de cheiro só fica feita ao guardar', async ({ page }) => {
   await simularBanco(page, { aparelho: naEstreia });
   await page.goto('/');
