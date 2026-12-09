@@ -22,7 +22,39 @@ test('começar leva à estreia, sem menus e sem escolha de tempo', async ({ page
   await expect(page.getByText('nº 1')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'principal' })).toHaveCount(0);
   await expect(page.getByText('15 min')).toHaveCount(0);
-  await expect(page.getByText('Termine os cartões da estreia')).toBeVisible();
+  await expect(page.getByText('Para abrir a edição de hoje, falta')).toBeVisible();
+});
+
+test('ler e levar bastam: os cartões ficam feitos e a estreia abre a edição de hoje', async ({ page }) => {
+  await simularBanco(page, { aparelho: { 'miolo:primeira-vez': 'estreia' } });
+  await page.goto('/');
+  // Palavra: só ler.
+  await page.getByRole('button', { name: /A palavra miolo/ }).click();
+  await expect(page.getByText('falta os cartões Coisas que têm miolo, Pergunta de levar e Como funciona.')).toBeVisible();
+  // Pergunta de levar: levar comigo.
+  await page.getByRole('button', { name: /Pergunta de levar/ }).click();
+  await page.getByRole('button', { name: 'levar comigo' }).click();
+  // Como funciona: entendi.
+  await page.getByRole('button', { name: /Como funciona/ }).click();
+  await page.getByRole('button', { name: 'entendi' }).click();
+  await expect(page.getByText('falta o cartão Coisas que têm miolo.')).toBeVisible();
+  // Coisas que têm miolo é um jogo: fica feito ao terminar. Aqui, simulamos o fim.
+  await page.evaluate((id) => {
+    localStorage.setItem(`miolo:feito:2026-12-09:${id}`, JSON.stringify({ feito: true }));
+    window.dispatchEvent(new CustomEvent('miolo:feito'));
+  }, 'a1f4d771-a267-4e54-b1f3-d0f2e91b3f0a');
+  await page.getByRole('button', { name: 'abrir a edição de hoje' }).click();
+  await expect(page.getByRole('heading', { name: 'Agora, a sua conta.' })).toBeVisible();
+});
+
+test('guardar sem conta e fechar a folha não diz que foi para o álbum', async ({ page }) => {
+  await simularBanco(page, { aparelho: { 'miolo:primeira-vez': 'estreia' } });
+  await page.goto('/');
+  await page.getByRole('button', { name: /A palavra miolo/ }).click();
+  await page.getByRole('button', { name: 'guardar no álbum' }).click();
+  await page.getByRole('button', { name: 'agora não' }).click();
+  await expect(page.getByText('Guardada no seu álbum.')).toHaveCount(0);
+  await expect(page.getByText('Guardada neste aparelho.', { exact: false })).toBeVisible();
 });
 
 test('quem fecha o app no meio da estreia volta para a estreia', async ({ page }) => {

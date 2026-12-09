@@ -12,12 +12,12 @@ function ler(data: string, item: string): Guardado {
 
 export function useEstadoDoItem(data: string, item: string) {
   const [g, setG] = useState<Guardado>(() => ler(data, item));
+  // Grava no aparelho na hora, antes de avisar: quem escuta o "miolo:feito" (o fim da estreia)
+  // lê o aparelho logo em seguida e precisa encontrar o feito já guardado.
   const gravar = useCallback((novo: Guardado) => {
-    setG((atual) => {
-      const junto = { ...atual, ...novo };
-      localStorage.setItem(chave(data, item), JSON.stringify(junto));
-      return junto;
-    });
+    const junto = { ...ler(data, item), ...novo };
+    localStorage.setItem(chave(data, item), JSON.stringify(junto));
+    setG(junto);
   }, [data, item]);
   const guardar = useCallback((estado: unknown) => gravar({ estado }), [gravar]);
   const marcarFeito = useCallback(() => {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { ModuloDeAtividade, PropsDaAtividade } from '../contrato';
 import type { SeloCerteza } from '../../edicao/tipos';
 import './palavra-do-dia.css';
@@ -40,9 +41,11 @@ function ComRaiz({ palavra, raiz }: Prima) {
 function Cartao({ item, conteudo, estado, guardarEstado, terminar, pessoa }: PropsDaAtividade<Conteudo, Estado>) {
   const guardada = estado?.guardada ?? false;
 
+  // Ler já basta para o cartão ficar feito (curadoria de 9 dez, 4h39): guardar é escolha, não tarefa.
+  useEffect(() => { terminar({ resumo: conteudo.palavra }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   function guardar() {
     guardarEstado({ guardada: true });
-    terminar({ resumo: conteudo.palavra });
     if (!pessoa.comConta) pessoa.pedirConta();
   }
 
@@ -99,9 +102,14 @@ function Cartao({ item, conteudo, estado, guardarEstado, terminar, pessoa }: Pro
         </p>
       )}
 
-      {guardada
-        ? <p className="margem pdd-guardada" aria-live="polite">Guardada no seu álbum.</p>
-        : <button className="botao" onClick={guardar}>guardar no álbum</button>}
+      {guardada && pessoa.comConta && <p className="margem pdd-guardada" aria-live="polite">Guardada no seu álbum.</p>}
+      {guardada && !pessoa.comConta && (
+        <p className="margem pdd-guardada" aria-live="polite">
+          Guardada neste aparelho. Com a conta, ela vai para o seu álbum.{' '}
+          <button className="botao discreto" onClick={pessoa.pedirConta}>criar a conta</button>
+        </p>
+      )}
+      {!guardada && <button className="botao" onClick={guardar}>guardar no álbum</button>}
     </div>
   );
 }

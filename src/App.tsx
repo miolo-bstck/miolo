@@ -185,9 +185,16 @@ function Revista({ modo, diaDaProva, noite, aoFimDaEstreia, aoSemEstreia, aoPedi
             <FechoDaEdicao edicao={edicao} />
             {origem === 'estreia' && (
               <div className="fim-da-estreia">
-                {edicao.itens.every((i) => estaFeito(edicao.data, i.id))
-                  ? <button className="botao" onClick={aoFimDaEstreia}>abrir a edição de hoje</button>
-                  : <p className="margem">Termine os cartões da estreia para abrir a edição de hoje.</p>}
+                {(() => {
+                  const faltam = edicao.itens.filter((i) => !estaFeito(edicao.data, i.id));
+                  if (!faltam.length) return <button className="botao" onClick={aoFimDaEstreia}>abrir a edição de hoje</button>;
+                  return (
+                    <p className="margem">
+                      Para abrir a edição de hoje, falta {faltam.length === 1 ? 'o cartão' : 'os cartões'}{' '}
+                      {faltam.map((i) => i.titulo).join(', ').replace(/, ([^,]*)$/, ' e $1')}.
+                    </p>
+                  );
+                })()}
               </div>
             )}
             {origem === 'amostra' && (
