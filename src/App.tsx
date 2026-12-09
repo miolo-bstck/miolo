@@ -6,6 +6,9 @@ import { EscolhaTempo } from './moldura/EscolhaTempo';
 import { Cartao } from './moldura/Cartao';
 import { Navegacao, type Destino } from './moldura/Navegacao';
 import { Icone } from './moldura/Kit';
+import { SeuMiolo } from './conta/SeuMiolo';
+import { FolhaDeGuardar } from './conta/FolhaDeGuardar';
+import { useConta } from './conta/sessao';
 
 type Tema = 'sistema' | 'dia' | 'noite';
 
@@ -14,7 +17,10 @@ export default function App() {
   const [origem, setOrigem] = useState<Origem>('amostra');
   const [tempo, setTempo] = useState<Versao>(() => (Number(localStorage.getItem('miolo:tempo')) || 30) as Versao);
   const [tema, setTema] = useState<Tema>(() => (localStorage.getItem('miolo:tema') as Tema) || 'sistema');
-  const [destino, setDestino] = useState<Destino>('hoje');
+  const [destinoEscolhido, setDestino] = useState<Destino>('hoje');
+  // Quem volta do e-mail de "esqueci a senha" cai direto na senha nova.
+  const { recuperandoSenha } = useConta();
+  const destino: Destino = recuperandoSenha ? 'seu-miolo' : destinoEscolhido;
   const [ehNoite, setEhNoite] = useState(false);
 
   useEffect(() => { carregarEdicao().then(({ edicao, origem }) => { setEdicao(edicao); setOrigem(origem); }); }, []);
@@ -67,7 +73,8 @@ export default function App() {
             )}
           </>
         )}
-        {destino !== 'hoje' && <EmObra destino={destino} />}
+        {destino === 'seu-miolo' && <SeuMiolo />}
+        {destino !== 'hoje' && destino !== 'seu-miolo' && <EmObra destino={destino} />}
         <footer className="rodape-pagina">
           <button className="botao discreto" onClick={() => setTema(ehNoite ? 'dia' : 'noite')}>
             <Icone nome="modo-noite" tamanho={18} /> {ehNoite ? 'ver de dia' : 'ver à noite'}
@@ -75,6 +82,7 @@ export default function App() {
         </footer>
       </main>
       <Navegacao atual={destino} aoIr={setDestino} />
+      <FolhaDeGuardar aoCriar={() => { setDestino('seu-miolo'); window.scrollTo(0, 0); }} />
     </div>
   );
 }
