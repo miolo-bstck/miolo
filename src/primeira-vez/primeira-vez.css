@@ -1,0 +1,44 @@
+/* miolo. · primeira vez: abertura 1B e transição A8 (caderno 026). Versão de teste. Só tokens. */
+.pagina-primeira-vez { min-height: 100dvh; align-content: center; padding-bottom: var(--e7); }
+.sem-menus .pagina { padding-bottom: var(--e7); }
+
+/* 1B: o painel de azulejos se monta peça por peça */
+.abertura { display: grid; gap: var(--e5); justify-items: center; text-align: center; }
+.abertura-painel {
+  position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: min(78vw, 320px); aspect-ratio: 1;
+  border-radius: var(--canto-cartao); overflow: hidden; background: var(--superficie);
+}
+.abertura-peca { display: block; line-height: 0; opacity: 0; transform: scale(.4) rotate(-90deg); animation: peca-chega 420ms cubic-bezier(.2, .9, .3, 1.2) forwards; }
+.abertura-peca .peca { width: 100% !important; height: 100% !important; }
+.abertura-selo {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); background: var(--coco); color: var(--tinta);
+  border-radius: var(--canto-pequeno); padding: var(--e3) var(--e5); opacity: 0; animation: placa-chega 360ms ease-out 1.4s forwards;
+}
+.abertura-selo .assinatura { color: var(--tinta); }
+.abertura-titulo { margin: 0; text-wrap: balance; opacity: 0; animation: placa-chega 360ms ease-out 1.6s forwards; }
+.abertura-texto { margin: 0; max-width: 34ch; opacity: 0; animation: placa-chega 360ms ease-out 1.75s forwards; }
+.abertura-botoes { display: grid; gap: var(--e2); width: min(100%, 360px); opacity: 0; animation: placa-chega 360ms ease-out 1.9s forwards; }
+.abertura-botoes .botao { width: 100%; }
+@keyframes peca-chega { to { opacity: 1; transform: none; } }
+@keyframes placa-chega { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* a placa do centro só aparece, sem andar, para não perder o centro */
+@keyframes placa-chega-centro { to { opacity: 1; } }
+.abertura-selo { animation-name: placa-chega-centro; }
+
+.conta-voltar { justify-self: start; padding-left: 0; }
+
+/* A8: a cortina de azulejos cobre a tela em diagonal e sai na mesma ordem */
+.cortina { position: fixed; inset: 0; z-index: 50; display: grid; overflow: hidden; pointer-events: none; }
+.cortina-peca { display: block; line-height: 0; }
+.cortina-cobrindo, .cortina-coberto { pointer-events: auto; }
+.cortina-cobrindo .cortina-peca { transform: scale(0); animation: cortina-entra 260ms ease-out forwards; }
+.cortina-coberto .cortina-peca { transform: none; }
+.cortina-descobrindo .cortina-peca { animation: cortina-sai 260ms ease-in forwards; }
+@keyframes cortina-entra { to { transform: none; } }
+@keyframes cortina-sai { from { transform: none; } to { transform: scale(0) rotate(45deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .abertura-peca, .abertura-selo, .abertura-titulo, .abertura-texto, .abertura-botoes { animation: none; opacity: 1; transform: none; }
+  .abertura-selo { transform: translate(-50%, -50%); }
+  .cortina { display: none; }
+}

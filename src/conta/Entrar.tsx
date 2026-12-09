@@ -7,11 +7,22 @@ import { useConta } from './sessao';
 // Google e Apple só aparecem depois de ligados no Supabase (VITE_ENTRADAS="email,google,apple").
 const ENTRADAS = (import.meta.env.VITE_ENTRADAS ?? 'email').split(',').map((s: string) => s.trim());
 
-type Modo = 'criar' | 'entrar' | 'esqueci';
+export type Modo = 'criar' | 'entrar' | 'esqueci';
 
-export function Entrar({ modoInicial = 'criar' }: { modoInicial?: Modo }) {
+interface PropsEntrar {
+  modoInicial?: Modo;
+  emailInicial?: string;
+  rotulo?: string;                              // linha de cima, quando a tela vem dentro de um fluxo
+  titulo?: string;                              // troca o "Quem é você?" do modo criar
+  aoPedirConfirmacao?: (email: string) => void; // conta criada, falta abrir o link do e-mail
+  aoVoltar?: () => void;                        // botão de voltar (ex.: para a abertura)
+}
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function Entrar({ modoInicial = 'criar', emailInicial = '', rotulo, titulo, aoPedirConfirmacao, aoVoltar }: PropsEntrar) {
   const [modo, setModo] = useState<Modo>(modoInicial);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(emailInicial);
   const [senha, setSenha] = useState('');
   const [aviso, setAviso] = useState<{ texto: string; erro?: boolean } | null>(null);
   const [indo, setIndo] = useState(false);
@@ -20,15 +31,22 @@ export function Entrar({ modoInicial = 'criar' }: { modoInicial?: Modo }) {
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setAviso(null);
+    // Os avisos são do miolo, não do navegador (form com noValidate).
+    if (!EMAIL_VALIDO.test(email.trim())) { setAviso({ texto: 'Confira o e-mail. Parece que falta alguma coisa.', erro: true }); return; }
     if (modo !== 'esqueci' && senha.length < 8) { setAviso({ texto: 'A senha precisa de 8 letras ou mais.', erro: true }); return; }
     setIndo(true);
     if (modo === 'criar') {
-      const { data, error } = await banco.auth.signUp({ email, password: senha, options: { emailRedirectTo: volta } });
+      const { data, error } = await banco.auth.signUp({ email: email.trim(), password: senha, options: { emailRedirectTo: volta } });
       if (error) setAviso({ texto: traduzir(error.message), erro: true });
-      else if (!data.session) setAviso({ texto: `Mandamos um e-mail para ${email}. Abra o link para confirmar a conta.` });
+      else if (!data.session) {
+        localStorage.setItem('miolo:ja-teve-conta', '1');
+        if (aoPedirConfirmacao) aoPedirConfirmacao(email.trim());
+        else setAviso({ texto: `Mandamos um e-mail para ${email}. Abra o link para confirmar a conta.` });
+      }
     } else if (modo === 'entrar') {
-      const { error } = await banco.auth.signInWithPassword({ email, password: senha });
+      const { error } = await banco.auth.signInWithPassword({ email: email.trim(), password: senha });
       if (error) setAviso({ texto: traduzir(error.message), erro: true });
+      else localStorage.setItem('miolo:ja-teve-conta', '1');
     } else {
       const { error } = await banco.auth.resetPasswordForEmail(email, { redirectTo: volta });
       setAviso(error ? { texto: traduzir(error.message), erro: true } : { texto: `Mandamos um link para ${email}. Ele leva a uma senha nova.` });
@@ -45,8 +63,9 @@ export function Entrar({ modoInicial = 'criar' }: { modoInicial?: Modo }) {
 
   return (
     <section className="conta-tela" aria-labelledby="entrar-titulo">
-      <p className="rotulo conta-rotulo">{modo === 'criar' ? 'criar conta' : modo === 'entrar' ? 'entrar' : 'esqueci a senha'}</p>
-      <h1 id="entrar-titulo" className="titulo-1">{modo === 'esqueci' ? 'Senha nova, então.' : 'Quem é você?'}</h1>
+      {aoVoltar && <button className="botao discreto conta-voltar" onClick={aoVoltar}>voltar</button>}
+      <p className="rotulo conta-rotulo">{rotulo && modo === 'criar' ? rotulo : modo === 'criar' ? 'criar conta' : modo === 'entrar' ? 'entrar' : 'esqueci a senha'}</p>
+      <h1 id="entrar-titulo" className="titulo-1">{modo === 'esqueci' ? 'Senha nova, então.' : modo === 'entrar' ? 'Que bom te ver.' : titulo ?? 'Quem é você?'}</h1>
 
       {comOutros && (
         <div className="conta-entradas">
@@ -64,7 +83,7 @@ export function Entrar({ modoInicial = 'criar' }: { modoInicial?: Modo }) {
         </div>
       )}
 
-      <form className="conta-form" onSubmit={enviar}>
+      <form className="conta-form" onSubmit={enviar} noValidate>
         <label className="so-leitor" htmlFor="conta-email">e-mail</label>
         <input id="conta-email" className="campo" type="email" autoComplete="email" required
           placeholder="seu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -117,7 +136,7 @@ export function SenhaNova() {
     <section className="conta-tela" aria-labelledby="senha-titulo">
       <p className="rotulo conta-rotulo">senha nova</p>
       <h1 id="senha-titulo" className="titulo-1">Escolha a senha nova.</h1>
-      <form className="conta-form" onSubmit={enviar}>
+      <form className="conta-form" onSubmit={enviar} noValidate>
         <label className="so-leitor" htmlFor="senha-nova">senha nova</label>
         <input id="senha-nova" className="campo" type="password" minLength={8} required autoComplete="new-password"
           placeholder="senha · 8 letras ou mais" value={senha} onChange={(e) => setSenha(e.target.value)} />

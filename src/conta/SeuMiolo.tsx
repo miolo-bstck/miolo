@@ -29,7 +29,7 @@ export function SeuMiolo() {
 }
 
 // A6: o nome, com a prévia em azulejo de flor e a placa de papel no centro.
-function ComoTeChamar({ pessoa, aoTerminar, inicial = '' }: { pessoa: string; aoTerminar: (n: string) => void; inicial?: string }) {
+export function ComoTeChamar({ pessoa, aoTerminar, inicial = '' }: { pessoa: string; aoTerminar: (n: string) => void; inicial?: string }) {
   const [nome, setNome] = useState(inicial);
   const [erro, setErro] = useState(false);
   const mostrado = nome.trim() || 'você';

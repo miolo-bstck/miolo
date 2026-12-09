@@ -4,12 +4,17 @@ import type { Page, Route } from '@playwright/test';
 import estreia from './fixtures/estreia.json' with { type: 'json' };
 
 export interface Cenario {
-  estreiaPublicada?: boolean;     // há estreia no banco (padrão: sim)
-  edicaoDoDia?: object | null;    // edição comum publicada (padrão: nenhuma)
-  semInternet?: boolean;          // o banco não responde
+  estreiaPublicada?: boolean;          // há estreia no banco (padrão: sim)
+  edicaoDoDia?: object | null;         // edição comum publicada (padrão: nenhuma)
+  semInternet?: boolean;               // o banco não responde
+  conta?: { nome: string | null };     // alguém já está dentro, com este nome (null: ainda não escolheu)
+  aparelho?: Record<string, string>;   // o que já estava guardado no aparelho
 }
 
 export { estreia };
+
+const PROJETO = 'pjoqjwmemzsybrrxpoot';
+const PESSOA = '00000000-0000-4000-8000-000000000001';
 
 function responder(route: Route, linhas: object[]) {
   const objeto = (route.request().headers()['accept'] ?? '').includes('vnd.pgrst.object');
@@ -18,17 +23,52 @@ function responder(route: Route, linhas: object[]) {
   return route.fulfill({ status: 406, json: { code: 'PGRST116', details: 'The result contains 0 rows', message: 'JSON object requested, multiple (or no) rows returned' } });
 }
 
+// Uma sessão de mentira, com validade longe: o app acha que a pessoa está dentro.
+function sessaoDeMentira() {
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const exp = Math.floor(Date.now() / 1000) + 3600 * 24;
+  const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: PESSOA, exp, role: 'authenticated', aud: 'authenticated', email: 'teste@miolo.dev' })}.assinatura`;
+  return {
+    access_token: token, token_type: 'bearer', expires_in: 3600 * 24, expires_at: exp, refresh_token: 'renovar',
+    user: { id: PESSOA, aud: 'authenticated', role: 'authenticated', email: 'teste@miolo.dev', app_metadata: {}, user_metadata: {}, created_at: '2026-12-09T00:00:00Z' },
+  };
+}
+
 export async function simularBanco(page: Page, c: Cenario = {}) {
-  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false } = c;
+  const { estreiaPublicada = true, edicaoDoDia = null, semInternet = false, conta, aparelho = {} } = c;
+  const guardar: Record<string, string> = { ...aparelho };
+  if (conta) guardar[`sb-${PROJETO}-auth-token`] = JSON.stringify(sessaoDeMentira());
+  if (Object.keys(guardar).length) {
+    await page.addInitScript((g) => {
+      if (sessionStorage.getItem('miolo-teste-semeado')) return;   // só na primeira carga
+      sessionStorage.setItem('miolo-teste-semeado', '1');
+      for (const [k, v] of Object.entries(g)) localStorage.setItem(k, v);
+    }, guardar);
+  }
+
   await page.route(/supabase\.co\//, async (route) => {
     if (semInternet) return route.abort('internetdisconnected');
     const url = new URL(route.request().url());
+    const metodo = route.request().method();
     if (url.pathname.endsWith('/rest/v1/edicoes')) {
       const querEstreia = url.searchParams.get('estreia') === 'eq.true';
       if (querEstreia) return responder(route, estreiaPublicada ? [{ conteudo: estreia }] : []);
       return responder(route, edicaoDoDia ? [{ conteudo: edicaoDoDia }] : []);
     }
-    if (url.pathname.startsWith('/auth/v1/')) return route.fulfill({ status: 401, json: { message: 'sem sessão no teste' } });
+    if (url.pathname.endsWith('/rest/v1/perfis')) {
+      if (metodo === 'GET') return responder(route, conta ? [{ nome: conta.nome, estreia_feita_em: null }] : []);
+      return route.fulfill({ status: 204, body: '' });
+    }
+    if (url.pathname.endsWith('/auth/v1/signup')) {
+      const { email } = route.request().postDataJSON() as { email: string };
+      return route.fulfill({ json: { id: PESSOA, aud: 'authenticated', role: '', email, identities: [{ id: '1' }], created_at: '2026-12-09T00:00:00Z' } });
+    }
+    if (url.pathname.endsWith('/auth/v1/token')) return route.fulfill({ status: 400, json: { error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' } });
+    if (url.pathname.startsWith('/auth/v1/')) return route.fulfill({ json: {} });
     return responder(route, []);
   });
 }
+
+// Marca todos os cartões da estreia como feitos, como se a pessoa tivesse terminado.
+export const estreiaTerminada = (): Record<string, string> =>
+  Object.fromEntries(estreia.itens.map((i) => [`miolo:feito:${estreia.data}:${i.id}`, JSON.stringify({ feito: true })]));

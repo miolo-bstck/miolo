@@ -1,6 +1,7 @@
 -- miolo. · edição nº 1, a estreia (caderno 026, prancha 03). Escolha da curadoria: 9 dez 2026, 2h32.
 -- Isto é conteúdo, não estrutura: roda uma vez, no SQL Editor, depois das migrações.
 -- Os itens entram como rascunho. A casa confere cada um na prova (?prova=2026-12-09) e só então publica.
+-- 9 dez, conta nova: o Como funciona usa o formato da casa (como-funciona-o-miolo, migração 8), não o de Política.
 
 insert into public.edicoes (data, numero, tipo, par, capa) values (
   '2026-12-09', 1, 'comum', 'anil',
@@ -66,7 +67,7 @@ pergunta as (
 ),
 como as (
   insert into public.itens (formato, situacao, titulo, conteudo) values (
-    'como-funciona', 'rascunho', 'Como funciona',
+    'como-funciona-o-miolo', 'rascunho', 'Como funciona',
     '{
       "blocos": [
         { "marca": "tempo", "titulo": "O tempo", "texto": "Toda manhã você escolhe 15, 30, 45 ou 60 minutos." },
