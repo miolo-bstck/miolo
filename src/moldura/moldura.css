@@ -22,6 +22,8 @@
   padding: var(--e5) var(--e5) var(--e6); border-radius: var(--canto-pequeno);
   background: var(--escura); color: var(--coco); overflow: hidden;
 }
+/* à noite a capa segue o tema: painel na superfície, a clara faz o destaque */
+[data-tema="noite"] .capa-painel { background: var(--superficie); }
 .capa-painel-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
 .capa-painel .assinatura { color: var(--coco); }
 .capa-area { color: var(--clara); text-align: right; }
