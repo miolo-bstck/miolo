@@ -30,9 +30,20 @@ export function useEstadoDoItem(data: string, item: string) {
 
   // Quando o banco traz algo de outro aparelho, o cartão se atualiza.
   useEffect(() => {
+    // E quando outro pedaço da tela mexe no mesmo cartão (a linha da estreia e a atividade aberta).
     const reler = () => setG(ler(data, item));
+    const doCartao = (e: Event) => {
+      const d = (e as CustomEvent<{ data: string; item: string }>).detail;
+      if (d?.data === data && d?.item === item) reler();
+    };
     window.addEventListener('miolo:sincronizado', reler);
-    return () => window.removeEventListener('miolo:sincronizado', reler);
+    window.addEventListener('miolo:estado', doCartao);
+    window.addEventListener('miolo:feito', doCartao);
+    return () => {
+      window.removeEventListener('miolo:sincronizado', reler);
+      window.removeEventListener('miolo:estado', doCartao);
+      window.removeEventListener('miolo:feito', doCartao);
+    };
   }, [data, item]);
 
   // Grava no aparelho na hora, antes de avisar: quem escuta o "miolo:feito" (o fim da estreia)

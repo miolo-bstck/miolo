@@ -20,7 +20,7 @@ export interface PropsDaAtividade<C, E> {
   terminar: (recap?: ParaRecapitular) => void;
   // Quem está do outro lado. Sem conta, o que a pessoa guarda fica no aparelho
   // e a atividade pode chamar pedirConta() para abrir a folha "guardar no seu álbum?" (026, A4).
-  pessoa: { comConta: boolean; pedirConta: () => void };
+  pessoa: { comConta: boolean; pedirConta: (nota?: string) => void };
   // Guardar no álbum é escolha da pessoa, nunca condição para o cartão ficar feito.
   // A moldura guarda no aparelho e, com conta, no banco (tabela guardados). A nota é opcional
   // (a resposta da Pergunta de levar, por exemplo). noAlbum diz se já foi guardado.

@@ -1,72 +1,77 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Azulejo } from '../moldura/Kit';
 
-// A8 do caderno 026: a troca de tela em azulejo. Os azulejos cobrem a tela em diagonal,
-// a tela troca por baixo, e eles saem na mesma ordem. Versão de teste: o desenho
-// e o ritmo ficam para a lapidação com a identidade.
-// Quem pede menos movimento não vê azulejo nenhum: a tela só troca.
+// A cortina de azulejos do 058c: toda troca de lugar passa por ela.
+// Uma grade de 7 × 15 azulejos cobre a tela na diagonal, 35 ms por peça, em cerca de 950 ms.
+// A tela troca por baixo e a grade descobre na ordem inversa. Quando algo foi guardado,
+// a placa "guardado." fica 0,75 s no centro. Os azulejos seguem o par da tela (data-par).
+// Com "menos movimento", a cortina vira um esmaecer curto.
 
-const COBRIR_MS = 420;
-const LADO = 72;
+const COLUNAS = 7;
+const LINHAS = 15;
+const PASSO = 35;
+const TEMPO = 950;
+const CALMO = 260;
+const PLACA = 750;
+const PECAS = ['degrau', 'leque', 'onda', 'flor', 'centelha', 'meialua', 'semente', 'quadrinho', 'balanco'];
 
 type Fase = 'parado' | 'cobrindo' | 'coberto' | 'descobrindo';
+interface Opcoes { guardado?: boolean }
+type Trocar = (depois: () => void, opcoes?: Opcoes) => void;
 
-const Contexto = createContext<(depois: () => void) => void>((depois) => depois());
-
+const Contexto = createContext<Trocar>((depois) => depois());
 export const useTrocarDeTela = () => useContext(Contexto);
 
-const movimentoReduzido = () =>
+export const movimentoReduzido = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
   document.documentElement.dataset.movimento === 'reduzido';
 
-export function Transicao({ chave, azulejo = 'flor', children }: { chave: string; azulejo?: string; children: ReactNode }) {
+export function Transicao({ children }: { children: ReactNode }) {
   const [fase, setFase] = useState<Fase>('parado');
-  const anterior = useRef(chave);
-  const pendente = useRef<(() => void) | null>(null);
+  const [placa, setPlaca] = useState(false);
+  const relogios = useRef<number[]>([]);
+  const depois = (fn: () => void, ms: number) => { relogios.current.push(window.setTimeout(fn, ms)); };
+  useEffect(() => () => relogios.current.forEach((t) => window.clearTimeout(t)), []);
 
-  const trocar = useCallback((depois: () => void) => {
-    if (movimentoReduzido()) { depois(); window.scrollTo(0, 0); return; }
-    pendente.current = depois;
+  const trocar = useCallback<Trocar>((fn, opcoes) => {
+    const cobrir = movimentoReduzido() ? CALMO : TEMPO;
     setFase('cobrindo');
-    window.setTimeout(() => {
+    depois(() => {
       setFase('coberto');
-      const fn = pendente.current; pendente.current = null;
-      fn?.();
+      fn();
       window.scrollTo(0, 0);
-    }, COBRIR_MS + 160);
+      // A tela nova monta por baixo; depois a cortina descobre (ou para em "guardado.").
+      if (opcoes?.guardado) setPlaca(true);
+      depois(() => {
+        setPlaca(false);
+        setFase('descobrindo');
+        depois(() => setFase('parado'), cobrir);
+      }, opcoes?.guardado ? PLACA : 80);
+    }, cobrir);
   }, []);
-
-  // Toda vez que a tela muda (por um trocar ou sozinha, como na volta do e-mail), os azulejos saem.
-  useEffect(() => {
-    if (anterior.current === chave) return;
-    anterior.current = chave;
-    if (movimentoReduzido()) { setFase('parado'); return; }
-    setFase('descobrindo');
-    const t = window.setTimeout(() => setFase('parado'), COBRIR_MS + 260);
-    return () => window.clearTimeout(t);
-  }, [chave]);
 
   return (
     <Contexto.Provider value={trocar}>
       {children}
-      {fase !== 'parado' && <Cortina fase={fase} azulejo={azulejo} />}
+      {fase !== 'parado' && <Cortina fase={fase} calmo={movimentoReduzido()} />}
+      <div className={`guardado-placa ${placa ? 'on' : ''}`} aria-live="polite">{placa ? 'guardado.' : ''}</div>
     </Contexto.Provider>
   );
 }
 
-function Cortina({ fase, azulejo }: { fase: Fase; azulejo: string }) {
-  const colunas = Math.ceil(window.innerWidth / LADO);
-  const linhas = Math.ceil(window.innerHeight / LADO);
-  const total = colunas + linhas;
+function Cortina({ fase, calmo }: { fase: Fase; calmo: boolean }) {
+  const [montada, setMontada] = useState(false);
+  useEffect(() => { const r = requestAnimationFrame(() => setMontada(true)); return () => cancelAnimationFrame(r); }, []);
+  const estado = fase === 'descobrindo' ? 'descobre' : montada ? 'cobre' : '';
   return (
-    <div className={`cortina cortina-${fase}`} aria-hidden
-      style={{ gridTemplateColumns: `repeat(${colunas}, ${LADO}px)`, gridAutoRows: `${LADO}px` }}>
-      {Array.from({ length: colunas * linhas }, (_, n) => {
-        const diagonal = (n % colunas) + Math.floor(n / colunas);
+    <div className={`cortina ${estado} ${calmo ? 'calma' : ''}`} aria-hidden
+      style={{ gridTemplateColumns: `repeat(${COLUNAS}, 1fr)`, gridTemplateRows: `repeat(${LINHAS}, 1fr)` }}>
+      {Array.from({ length: COLUNAS * LINHAS }, (_, n) => {
+        const d = (n % COLUNAS) + Math.floor(n / COLUNAS);
         return (
-          <span key={n} className="cortina-peca" style={{ animationDelay: `${Math.round((diagonal / total) * COBRIR_MS * 0.6)}ms` }}>
-            <Azulejo nome={azulejo} tamanho={LADO} />
-          </span>
+          <b key={n} className="cortina-peca" style={{ ['--d' as string]: d, ['--passo' as string]: `${PASSO}ms` }}>
+            <Azulejo nome={PECAS[(n * 5) % PECAS.length]} tamanho="100%" />
+          </b>
         );
       })}
     </div>

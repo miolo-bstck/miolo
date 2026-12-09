@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Icone } from '../../moldura/Kit';
 import type { ModuloDeAtividade, PropsDaAtividade } from '../contrato';
 import type { SeloCerteza } from '../../edicao/tipos';
 import './palavra-do-dia.css';
@@ -18,6 +19,7 @@ interface Conteudo {
   trecho?: { texto: string; autor: string; obra?: string };
   frase?: { texto: string; legenda?: string };
   primas?: Prima[];
+  notaDasPrimas?: string;   // uma linha embaixo das primas ("Primas de longe: ...")
 }
 interface Estado { guardada: boolean }
 
@@ -66,8 +68,8 @@ function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtiv
 
       {conteudo.origem && (
         <div className="pdd-origem">
-          <p className="rotulo pdd-rotulo">de onde vem <span className={`pdd-selo selo-${conteudo.origem.selo}`}>{SELOS[conteudo.origem.selo]}</span></p>
-          <p>{conteudo.origem.texto}</p>
+          <span className={`pdd-cert selo-${conteudo.origem.selo}`}><i aria-hidden />{SELOS[conteudo.origem.selo]}</span>
+          <p><b>de onde vem.</b> {conteudo.origem.texto}</p>
         </div>
       )}
 
@@ -78,20 +80,21 @@ function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtiv
         </blockquote>
       )}
       {conteudo.frase && (
-        <div className="pdd-frase">
-          <p>{conteudo.frase.texto}</p>
-          {conteudo.frase.legenda && <p className="margem">{conteudo.frase.legenda}</p>}
-        </div>
+        <figure className="pdd-frase">
+          <blockquote>{conteudo.frase.texto}</blockquote>
+          {conteudo.frase.legenda && <figcaption className="margem">{conteudo.frase.legenda}</figcaption>}
+        </figure>
       )}
 
       {conteudo.primas && conteudo.primas.length > 0 && (
         <div className="pdd-primas">
-          <p className="rotulo pdd-rotulo">primas</p>
+          <span className="rotulo pdd-rotulo">primas</span>
           <ul>
             {conteudo.primas.map((p) => (
               <li key={p.palavra}><b><ComRaiz {...p} /></b>{p.nota && <span className="corpo-pequeno"> · {p.nota}</span>}</li>
             ))}
           </ul>
+          {conteudo.notaDasPrimas && <p className="margem pdd-nota-primas">{conteudo.notaDasPrimas}</p>}
         </div>
       )}
 
@@ -107,10 +110,10 @@ function Cartao({ item, conteudo, estado, terminar, pessoa, album }: PropsDaAtiv
       {guardada && !pessoa.comConta && (
         <p className="margem pdd-guardada" aria-live="polite">
           Guardada neste aparelho. Com a conta, ela vai para o seu álbum.{' '}
-          <button className="botao discreto" onClick={pessoa.pedirConta}>criar a conta</button>
+          <button className="botao discreto" onClick={() => pessoa.pedirConta()}>criar a conta</button>
         </p>
       )}
-      {!guardada && <button className="botao" onClick={guardar}>guardar no álbum</button>}
+      {!guardada && <button className="pdd-guarda" onClick={guardar}><Icone nome="salvar" tamanho={18} />guardar no álbum</button>}
     </div>
   );
 }

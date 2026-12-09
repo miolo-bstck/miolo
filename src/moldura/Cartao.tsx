@@ -42,7 +42,7 @@ export function Cartao({ item, data, numero }: { item: ItemDaEdicao; data: strin
 type Album = PropsDaAtividade<unknown, unknown>['album'];
 type Terminar = PropsDaAtividade<unknown, unknown>['terminar'];
 
-function CorpoDaAtividade({ item, data, estado, guardar, terminar, album }: {
+export function CorpoDaAtividade({ item, data, estado, guardar, terminar, album }: {
   item: ItemDaEdicao; data: string; estado: unknown; guardar: (e: unknown) => void; terminar: Terminar; album: Album;
 }) {
   const carregar = ATIVIDADES[item.formato];

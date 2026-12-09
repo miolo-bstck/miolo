@@ -1,0 +1,10 @@
+/* Memória de cheiro · na moldura do 103 (058c). Só tokens. */
+.mdc .pdl-rotulo { font-size: 17px; }
+.mdc-pedido { font: 700 15px var(--f-corpo); }
+.mdc-msg { margin: 0; min-height: 1.4em; color: var(--marca); font-size: 16px; }
+.mdc-guardar { justify-self: center; }
+.mdc-guardar[disabled] { opacity: .6; }
+/* No 058c o bilhete da memória fica deitado, sem contorno: só o canto dobrado na clara. */
+.mdc .pdl-bilhete { border: 0; transform: none; padding: 12px 16px 14px; border-radius: 0; }
+.mdc .pdl-bilhete::after { top: 0; right: 0; width: 18px; height: 18px; border-bottom-left-radius: 0; }
+.mdc .pdl-pergunta { font-size: 20px; margin-top: 2px; }

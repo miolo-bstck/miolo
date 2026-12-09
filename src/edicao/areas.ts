@@ -9,7 +9,7 @@ export const AREAS: Record<string, Area> = {
   criacao: { slug: 'criacao', nome: 'Criação', azulejo: 'centelha', selo: 'tesoura' },
   filosofia: { slug: 'filosofia', nome: 'Filosofia e reflexão', azulejo: 'meialua', selo: 'rede' },
   ciencia: { slug: 'ciencia', nome: 'Ciência e natureza', azulejo: 'semente', selo: 'lupa' },
-  memoria: { slug: 'memoria', nome: 'Memória e percepção', selo: 'monoculo' },
+  memoria: { slug: 'memoria', nome: 'Memória e percepção', azulejo: 'quadrinho', selo: 'monoculo' },
   politica: { slug: 'politica', nome: 'Política', azulejo: 'balanco', selo: 'coreto' },
   gente: { slug: 'gente', nome: 'Gente e conversa' },
   miolo: { slug: 'miolo', nome: 'O miolo', azulejo: 'confete' },   // a casa explicando a casa (026)
