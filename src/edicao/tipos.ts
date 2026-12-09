@@ -45,7 +45,9 @@ export interface ItemDaEdicao {
 export interface Capa {
   molde: 'empilhado' | 'palavra-gigante' | 'titulo-na-faixa' | 'em-arco';
   manchete: string;
-  chamada?: string;
+  destaque?: string;      // a palavra da manchete que vai na clara e ganha o movimento
+  chamada?: string;       // o resumo da edição, logo abaixo da capa
+  peca?: string;          // peça do kit, da área da manchete (caderno 023)
   itemDaManchete?: string;
 }
 

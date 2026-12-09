@@ -5,15 +5,38 @@
 .peca svg { width: 100%; height: 100%; display: block; }
 .assinatura { display: inline-block; color: var(--texto); line-height: 0; }
 .assinatura svg { height: 100%; width: auto; }
-.faixa-azulejo { display: block; }
+
+/* fundo de azulejo: ocupa o pai inteiro */
+.azulejado { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.azulejado-liso { background: var(--destaque); }
+.faixa-azulejo { position: relative; overflow: hidden; }
 
 /* capa */
 .capa { display: grid; gap: var(--e4); }
-.capa-topo { display: flex; align-items: center; justify-content: space-between; }
-.capa .faixa-azulejo { border-radius: var(--canto-palavra); }
-.capa-miolo { display: grid; gap: var(--e3); }
-.capa-data { color: var(--marca); }
-.capa-manchete { text-wrap: balance; }
+.capa-faixa { border-radius: var(--canto-palavra); }
+.capa-data { color: var(--marca); margin: 0; text-align: center; }
+.capa-numero { opacity: .7; }
+.capa-moldura { position: relative; padding: 18px; border-radius: var(--canto-cartao); overflow: hidden; }
+.capa-painel {
+  position: relative; display: grid; gap: var(--e4); align-content: start; min-height: 440px;
+  padding: var(--e5) var(--e5) var(--e6); border-radius: var(--canto-pequeno);
+  background: var(--escura); color: var(--coco); overflow: hidden;
+}
+.capa-painel-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e3); }
+.capa-painel .assinatura { color: var(--coco); }
+.capa-area { color: var(--clara); text-align: right; }
+.capa-manchete { position: relative; z-index: 1; font-size: clamp(40px, 11vw, 64px); text-wrap: balance; margin-top: var(--e4); }
+.capa-destaque { color: var(--clara); white-space: nowrap; }
+.mare { display: inline-block; animation: mare 3s ease-in-out infinite; }
+@keyframes mare { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.09em); } }
+@media (prefers-reduced-motion: reduce) { .mare { animation: none; } }
+[data-movimento="reduzido"] .mare { animation: none; }
+.capa-peca { justify-self: end; align-self: end; width: 44% !important; height: auto !important; aspect-ratio: 1; margin: auto calc(var(--e3) * -1) calc(var(--e4) * -1) 0; }
+.capa-resumo { margin: 0; font-style: italic; }
+
+/* seção por momento: tarja de azulejo com o título numa pílula de coco (018) */
+.momento-tarja { position: relative; height: 56px; border-radius: var(--canto-palavra); overflow: hidden; display: flex; align-items: center; padding: 0 var(--e3); }
+.momento-nome { position: relative; background: var(--coco); color: var(--tinta); border-radius: var(--canto-pilula); padding: var(--e1) var(--e4); font-size: 22px; }
 
 /* tempo */
 .tempo { display: grid; gap: var(--e2); }
@@ -29,7 +52,6 @@
 /* sumário e cartões */
 .sumario { display: grid; gap: var(--e6); }
 .momento { display: grid; gap: var(--e3); }
-.momento-nome { color: var(--marca); }
 .cartao { background: var(--superficie); border-radius: var(--canto-cartao); overflow: hidden; }
 .cartao.feito { opacity: .8; }
 .cartao-cabeca {

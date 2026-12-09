@@ -12,7 +12,9 @@ export const amostra: Edicao = {
   capa: {
     molde: 'empilhado',
     manchete: 'O que você faria hoje se ninguém fosse saber?',
-    chamada: 'A pergunta de levar de hoje vai com você.',
+    destaque: 'ninguém',
+    chamada: 'A pergunta de levar de hoje vai com você. No caminho, um jogo de quatro grupos, uma palavra de cinco letras e um sudoku da casa.',
+    peca: 'ampulheta',
     itemDaManchete: 'amostra-pergunta',
   },
   itens: [

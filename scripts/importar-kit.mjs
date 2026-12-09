@@ -33,4 +33,12 @@ levar(join(kit, '4_selos'), join(raiz, 'selos'), f => f.endsWith('_anil-manga.sv
   f => f.replace('selo_', '').replace('_anil-manga', ''), doPar);
 levar(join(kit, '1_assinatura', 'simples'), join(raiz, 'assinatura'), f => f.endsWith('_tinta.svg'),
   () => 'simples.svg', { '#2B1D33': 'currentColor' });
+// Peças de capa: a versão clara-sobre-escura, para o painel da capa (fundo na escura do dia).
+for (const area of readdirSync(join(kit, '5_pecas'))) {
+  levar(join(kit, '5_pecas', area), join(raiz, 'pecas'), f => f.endsWith('_anil-manga_clara-sobre-escura.svg'),
+    f => f.replace('peca_', '').replace('_anil-manga_clara-sobre-escura', ''), { ...doPar, '#F8EEDB': 'var(--coco)', '#FFFBF2': 'var(--papel)' });
+}
+// Assinatura com recheio sobre a escura (só a partir de 48 px, regra do 019).
+levar(join(kit, '1_assinatura', 'com_recheio'), join(raiz, 'assinatura'), f => /_anil-manga_.*_sobre-escura\.svg$/.test(f),
+  f => 'recheio-' + f.replace('miolo_assinatura_anil-manga_', '').replace('_sobre-escura', ''), { ...doPar, '#F8EEDB': 'var(--coco)', '#FFFBF2': 'var(--papel)' });
 console.log('Kit importado em src/kit.');
