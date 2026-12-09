@@ -14,7 +14,7 @@ export function Abertura({ aoComecar, aoEntrar }: { aoComecar: () => void; aoEnt
             <Azulejo nome={PECAS[(n * 5) % PECAS.length]} tamanho="100%" />
           </span>
         ))}
-        <span className="abertura-selo"><Assinatura altura={56} recheio="sol" /></span>
+        <span className="abertura-selo"><Assinatura altura={44} /></span>
       </div>
       <h1 id="abertura-titulo" className="titulo-1 abertura-titulo">o mundo merece sua curiosidade.</h1>
       <p className="abertura-texto">Uma edição por dia, para os primeiros minutos da manhã. A primeira é a estreia: dez minutos para conhecer a casa.</p>
